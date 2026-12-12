@@ -91,9 +91,16 @@ export default function InicioPage() {
     /* mantener min-h-[var(--effective-vh)] y pt-px en el CV: el hero llena el 100% efectivo y el CV queda oculto justo 1px bajo el pliegue */
     <div>
       <section
+        data-home-hero="true"
         aria-labelledby="landing-nombre"
-        className="flex min-h-[var(--effective-vh)] flex-col pt-2 pb-14"
+        className="relative flex min-h-[var(--effective-vh)] flex-col pt-2 pb-14"
       >
+        {/* Mitad superior exacta del hero: su borde inferior marca el punto fijo al 50% del hero */}
+        <div
+          data-home-hero-half="true"
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-1/2 w-px select-none opacity-0"
+        />
         {/* Bloque superior izquierdo:
             Juan Pablo Oyanedel (Roman) y Analista Programador (Heavy) */}
         <div className="max-w-xs shrink-0 space-y-0.5">
