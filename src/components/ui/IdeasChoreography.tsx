@@ -115,22 +115,32 @@ export function IdeasChoreography() {
 
     const blocks = rawBlocks as HTMLElement[];
 
+    const getNavBottom = () => {
+      const header = document.querySelector<HTMLElement>(
+        'header[data-site-navbar="true"]'
+      );
+      return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+    };
+
     const measureCenters = () => {
-      const viewportCenter = window.innerHeight / 2;
+      const navBottom = getNavBottom();
+      const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
+      // 50% exacto del espacio efectivo visible (descontando la altura del menú superior persistente)
+      const effectiveCenter = navBottom + effectiveHeight / 2;
       const rects = blocks.map((el) => el.getBoundingClientRect());
       const centers = rects.map((r) => r.top + r.height / 2);
       const firstBlockTop = rects[0].top;
-      return { viewportCenter, centers, firstBlockTop };
+      return { effectiveCenter, centers, firstBlockTop };
     };
 
     // Estado inicial: blanco oficial en scrollY=0; si el navegador restauró scroll a mitad
-    // de página, sincroniza de inmediato el bloque cuyo centro ya cruzó el 50% de pantalla.
+    // de página, sincroniza de inmediato el bloque cuyo centro ya cruzó el 50% efectivo.
     let currentStage = 0;
     const initialScrollY = window.scrollY;
     if (initialScrollY > 4) {
-      const { viewportCenter, centers } = measureCenters();
+      const { effectiveCenter, centers } = measureCenters();
       for (let i = 0; i < blocks.length; i++) {
-        if (centers[i] <= viewportCenter) {
+        if (centers[i] <= effectiveCenter) {
           currentStage = i + 1;
         }
       }
@@ -148,34 +158,33 @@ export function IdeasChoreography() {
       const scrollingDown = scrollY > prevScrollY;
       const scrollingUp = scrollY < prevScrollY;
 
-      const { viewportCenter, centers, firstBlockTop } = measureCenters();
+      const { effectiveCenter, centers, firstBlockTop } = measureCenters();
       let nextStage = currentStage;
 
       if (isAtTop) {
         nextStage = 0;
       } else if (scrollingDown) {
         // Al bajar: cada bloque (1, 2 o 3) dispara su color justo cuando su punto
-        // medio vertical alcanza el 50% (centro vertical) del navegador.
+        // medio vertical alcanza el 50% del espacio efectivo bajo el menú superior.
         for (let i = 0; i < blocks.length; i++) {
           const stage = i + 1;
-          if (centers[i] <= viewportCenter && stage > nextStage) {
+          if (centers[i] <= effectiveCenter && stage > nextStage) {
             nextStage = stage;
           }
         }
       } else if (scrollingUp) {
         // Al subir: al regresar por los bloques 2 y 1, cada cambio se gatilla justo
-        // cuando el punto medio vertical de ese bloque vuelve a alcanzar el 50% de pantalla.
+        // cuando el punto medio vertical de ese bloque vuelve a alcanzar el 50% efectivo.
         for (let i = blocks.length - 2; i >= 0; i--) {
           const stage = i + 1;
-          if (centers[i] >= viewportCenter && stage < nextStage) {
+          if (centers[i] >= effectiveCenter && stage < nextStage) {
             nextStage = stage;
           }
         }
 
-        // Al seguir subiendo desde el Bloque 1 hacia el hero blanco (80% superior),
-        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 50%
-        // (es decir, cuando el hero vuelve a ocupar toda la mitad superior de la pantalla).
-        if (nextStage <= 1 && firstBlockTop >= viewportCenter) {
+        // Al seguir subiendo desde el Bloque 1 hacia el hero blanco (80% efectivo),
+        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 50% efectivo.
+        if (nextStage <= 1 && firstBlockTop >= effectiveCenter) {
           nextStage = 0;
         }
       }
@@ -210,9 +219,9 @@ export function IdeasChoreography() {
   return (
     <article
       aria-labelledby="ideas-intro"
-      className="w-full pb-[max(4rem,calc(50svh-17rem))] font-roman text-sm leading-relaxed sm:text-base"
+      className="w-full pb-[max(4rem,calc(var(--effective-vh)*0.5-15rem))] font-roman text-sm leading-relaxed sm:text-base"
     >
-      {/* Hero editorial del 80% de la pantalla con frase oficial */}
+      {/* Hero editorial del 80% efectivo de pantalla con frase oficial */}
       <PageMiniHero id="ideas-intro">
         otras ideas lejanas al desarrollo de software, como por ejemplo,
       </PageMiniHero>

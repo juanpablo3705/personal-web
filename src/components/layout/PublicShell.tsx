@@ -60,10 +60,10 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     /* =========================================================================
      * REGLA DE TRIGGER DE TEMA CRÍTICA (NO CAMBIAR A PÍXELES FIJOS)
      *
-     * El elemento centinela invisible (`scrollSentinelRef`) mide exactamente `55svh`
-     * desde el borde superior del documento (`top: 0`).
+     * El elemento centinela invisible (`scrollSentinelRef`) mide exactamente el 55%
+     * del espacio efectivo de pantalla bajo el menú superior (`calc(var(--effective-vh) * 0.55)`).
      *
-     * Mientras el usuario no haya bajado más del 55% de la altura de su pantalla,
+     * Mientras el usuario no haya bajado más del 55% del área efectiva visible,
      * el centinela sigue intersectando el viewport (`entry.isIntersecting === true`).
      * Al cruzar ese 55%, deja de intersectar y dispara la inversión a blanco sin
      * ejecutar listeners continuos de scroll ni recalcular en cada tick de rueda.
@@ -288,7 +288,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         <div
           ref={scrollSentinelRef}
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[55svh] w-0 select-none overflow-hidden opacity-0"
+          className="pointer-events-none absolute top-0 left-0 h-[calc(var(--effective-vh)*0.55)] w-0 select-none overflow-hidden opacity-0"
         />
         <Navbar />
 

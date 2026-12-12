@@ -29,8 +29,11 @@ export function Navbar() {
   const activePathname = pendingPathname ?? pathname;
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)]">
-      <div className="flex w-full items-center justify-end px-5 py-5 sm:px-8 md:px-12 lg:px-16">
+    <header
+      data-site-navbar="true"
+      className="sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)]"
+    >
+      <div className="flex min-h-[var(--nav-height)] w-full items-center justify-end px-5 py-4 sm:px-8 md:px-12 lg:px-16">
         <nav aria-label="Navegación principal" className="w-full">
           <ul className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm sm:gap-x-10 sm:text-base md:gap-x-14">
             {NAV_LINKS.map((item) => {
@@ -46,7 +49,7 @@ export function Navbar() {
                     data-active-highlight={
                       showActiveHighlight ? "true" : undefined
                     }
-                    className="hyper-link font-roman"
+                    className="nav-link font-roman"
                   >
                     {item.label}
                   </Link>

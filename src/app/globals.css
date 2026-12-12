@@ -44,11 +44,19 @@
   initial-value: #0e0e0e;
 }
 
+@property --nav-hl {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 0%;
+}
+
 :root {
   --blanco: #fbfbf9;
   --negro: #0e0e0e;
   --background: var(--blanco);
   --foreground: var(--negro);
+  --nav-height: 4.5rem;
+  --effective-vh: calc(100svh - var(--nav-height));
   --font-avenir-roman: "AvenirLT-Roman";
   --font-avenir-heavy: "Avenir LT 85 Heavy";
 }
@@ -217,6 +225,7 @@ dialog::backdrop,
 /* Los hipervínculos nunca van subrayados; leen directamente --theme-fg en cada frame */
 .public-scope a,
 .hyper-link,
+.nav-link,
 .editorial-content a {
   text-decoration: none !important;
 }
@@ -230,14 +239,54 @@ dialog::backdrop,
 }
 
 .hyper-link:hover,
-.hyper-link[data-active-highlight="true"],
 .editorial-content a:hover {
   background-color: var(--theme-fg);
   color: var(--theme-bg);
 }
 
+/* Enlaces del menú superior persistente:
+   el highlight (activo y hover) interpola --nav-hl en 500ms ease-in-out para sincronizarse
+   exactamente con el reloj de transición negro <-> blanco del Home sin retargeting doble */
+.nav-link {
+  display: inline-block;
+  padding: 0.05em 0.2em;
+  margin: -0.05em -0.2em;
+  --nav-hl: 0%;
+  background-color: transparent;
+  color: var(--theme-fg);
+  transition: --nav-hl 500ms ease-in-out;
+}
+
+.nav-link:hover,
+.nav-link[data-active-highlight="true"] {
+  --nav-hl: 100%;
+}
+
+@supports (color: color-mix(in srgb, black 50%, white)) {
+  .nav-link {
+    background-color: color-mix(
+      in srgb,
+      transparent,
+      var(--theme-fg) var(--nav-hl)
+    );
+    color: color-mix(
+      in srgb,
+      var(--theme-fg),
+      var(--theme-bg) var(--nav-hl)
+    );
+  }
+}
+
+@supports not (color: color-mix(in srgb, black 50%, white)) {
+  .nav-link:hover,
+  .nav-link[data-active-highlight="true"] {
+    background-color: var(--theme-fg);
+    color: var(--theme-bg);
+  }
+}
+
 @media (forced-colors: active) {
-  .hyper-link[data-active-highlight="true"] {
+  .nav-link[data-active-highlight="true"] {
     outline: 1px solid Highlight;
     text-decoration: underline !important;
   }

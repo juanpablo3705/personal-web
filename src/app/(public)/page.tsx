@@ -88,11 +88,11 @@ export default function InicioPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
-    /* mantener min-h-[calc(100svh-4.5rem)] y space-y-20: sincronizan la entrada del CV con el trigger 55svh */
+    /* mantener min-h-[var(--effective-vh)] y space-y-20: sincronizan la entrada del CV con el trigger 55% efectivo */
     <div className="space-y-20">
       <section
         aria-labelledby="landing-nombre"
-        className="flex min-h-[calc(100svh-4.5rem)] flex-col justify-start pt-2 pb-16"
+        className="flex min-h-[var(--effective-vh)] flex-col justify-start pt-2 pb-16"
       >
         {/* Bloque superior izquierdo:
             Juan Pablo Oyanedel (Roman) y Analista Programador (Heavy) */}
