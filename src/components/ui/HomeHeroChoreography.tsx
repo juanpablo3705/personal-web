@@ -1,34 +1,91 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
+
+/**
+ * Compensación óptica (~12px, mitad de los ~24px de padding inferior interno bajo
+ * el texto del menú sticky de 72px) equivalente a PageMiniHero: alinea el centro
+ * óptico del Párrafo 2 exactamente entre el texto del menú superior y el borde
+ * inferior de la pantalla, coincidiendo además con el píxel exacto en que el
+ * Párrafo 1 termina de salir por el borde superior.
+ */
+const OPTICAL_NAV_COMPENSATION_PX = 12;
+
+function getNavbarHeight(): number {
+  const header = document.querySelector<HTMLElement>(
+    'header[data-site-navbar="true"]'
+  );
+  return header ? Math.max(0, header.getBoundingClientRect().height) : 0;
+}
 
 export function HomeHeroChoreography() {
   const { setHomeAtTop } = usePublicShell();
   const hero2SectionRef = useRef<HTMLElement | null>(null);
+  const hero2TextRef = useRef<HTMLParagraphElement | null>(null);
 
-  // Coreografía de 3 momentos en Inicio:
-  // - Momento 1 (scrollY = 0): Hero 1 ocupa 100svh completo en negro sin menú superior,
-  //   con Nombre/Carrera arriba (referencia theelisabeth) y Párrafo 1 centrado en 100svh.
-  // - Momento 2: Hero 2 ocupa exactamente 100% del espacio efectivo bajo el menú
-  //   (`min-h-[var(--effective-vh)]`). En el instante exacto en que su centro vertical
-  //   alcanza el centro vertical efectivo (descontando el menú sticky), Hero 1 ya quedó
-  //   oculto tras el menú, Hero 2 se ve solo y centrado ópticamente bajo el menú, el CV
-  //   permanece oculto 1px bajo el borde inferior, y en ese mismo frame el fondo pasa
-  //   de negro a blanco mientras aparece el menú superior en 500ms ease-in-out.
-  // - Momento 3: al seguir bajando, aparece el CV a partir del siguiente píxel.
-  useEffect(() => {
+  // Calcula el padding inferior exacto de Hero 2:
+  // Hero 2 comienza justo 1px debajo de 100svh (mínima distancia posible sin asomarse
+  // en Hero 1), y su margen inferior equivale exactamente al espacio óptico bajo el
+  // Párrafo 2 cuando éste queda centrado bajo el menú, dejando el CV oculto 1px abajo.
+  useIsomorphicLayoutEffect(() => {
     const hero2Section = hero2SectionRef.current;
-    if (!hero2Section) {
+    const hero2Text = hero2TextRef.current;
+
+    if (!hero2Section || !hero2Text) {
       return;
     }
 
-    const getNavBottom = () => {
-      const header = document.querySelector<HTMLElement>(
-        'header[data-site-navbar="true"]'
+    let active = true;
+
+    const syncBottomSpace = () => {
+      if (!active) return;
+      const navHeight = getNavbarHeight();
+      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
+      const textHeight = hero2Text.getBoundingClientRect().height;
+      const bottomSpace = Math.max(
+        48,
+        Math.round(
+          (effectiveHeight - textHeight) / 2 + OPTICAL_NAV_COMPENSATION_PX
+        )
       );
-      return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
+      hero2Section.style.paddingBottom = `${bottomSpace}px`;
     };
+
+    syncBottomSpace();
+
+    const resizeObserver =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncBottomSpace)
+        : null;
+
+    if (resizeObserver) {
+      resizeObserver.observe(hero2Text);
+    }
+
+    window.addEventListener("resize", syncBottomSpace, { passive: true });
+    document.fonts?.ready.then(syncBottomSpace).catch(() => {});
+
+    return () => {
+      active = false;
+      resizeObserver?.disconnect();
+      window.removeEventListener("resize", syncBottomSpace);
+    };
+  }, []);
+
+  // Coreografía de color y menú superior:
+  // al instante exacto en que el Párrafo 1 termina de desaparecer arriba, el centro
+  // del Párrafo 2 alcanza el centro óptico efectivo bajo el menú → el fondo cambia de
+  // negro a blanco y aparece el menú superior en 500ms ease-in-out, mientras el CV
+  // queda oculto justo 1px bajo el borde inferior de la pantalla.
+  useEffect(() => {
+    const hero2Text = hero2TextRef.current;
+    if (!hero2Text) {
+      return;
+    }
 
     let active = true;
     let rafId: number | null = null;
@@ -42,14 +99,15 @@ export function HomeHeroChoreography() {
         return;
       }
 
-      const navBottom = getNavBottom();
-      const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
-      const effectiveCenterY = navBottom + effectiveHeight / 2;
+      const navHeight = getNavbarHeight();
+      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
+      const opticalCenterY =
+        navHeight + effectiveHeight / 2 - OPTICAL_NAV_COMPENSATION_PX;
 
-      const hero2Rect = hero2Section.getBoundingClientRect();
-      const hero2CenterY = hero2Rect.top + hero2Rect.height / 2;
+      const textRect = hero2Text.getBoundingClientRect();
+      const hero2CenterY = textRect.top + textRect.height / 2;
 
-      setHomeAtTop(hero2CenterY > effectiveCenterY);
+      setHomeAtTop(hero2CenterY > opticalCenterY);
     };
 
     const scheduleEvaluate = () => {
@@ -78,8 +136,8 @@ export function HomeHeroChoreography() {
   return (
     <>
       {/* Momento 1: Hero 1 a 100svh completo sin menú superior.
-          Grid 1fr / auto / 1fr garantiza que SOLO el Párrafo 1 quede centrado verticalmente
-          en el 100svh total mientras Nombre y Carrera se posicionan arriba como en la referencia. */}
+          Grid 1fr / auto / 1fr centra SOLO el Párrafo 1 en el 100svh total mientras
+          Nombre y Carrera se posicionan arriba (referencia theelisabeth). */}
       <section
         aria-labelledby="landing-nombre"
         className="-mt-[var(--nav-height)] grid min-h-[100svh] grid-rows-[1fr_auto_1fr]"
@@ -105,15 +163,18 @@ export function HomeHeroChoreography() {
         <div aria-hidden="true" />
       </section>
 
-      {/* Momento 2: Hero 2 ocupa exactamente el 100% del espacio efectivo bajo el menú
-          (`min-h-[var(--effective-vh)]`) con compensación óptica idéntica a PageMiniHero,
-          quedando solo y centrado bajo el menú al dispararse blanco + navbar, con el CV 1px abajo. */}
+      {/* Momento 2: Hero 2 comienza justo 1px bajo 100svh (distancia mínima sin
+          asomarse en Hero 1) para que, apenas desaparezca el Párrafo 1 arriba,
+          el Párrafo 2 ya esté centrado ópticamente bajo el menú con el CV 1px abajo. */}
       <section
         ref={hero2SectionRef}
         aria-label="Continuación del manifiesto"
-        className="flex min-h-[var(--effective-vh)] w-full items-center pt-4 pb-8 sm:pb-10"
+        className="w-full pt-px pb-[clamp(6rem,30svh,28rem)]"
       >
-        <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+        <p
+          ref={hero2TextRef}
+          className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
+        >
           El análisis sistemático, combinado con métodos de programación
           contemporáneos, permite diseñar flujos inteligibles, interfaces
           singulares y estructuras de datos coherentes, pensadas desde la
