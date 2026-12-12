@@ -125,22 +125,25 @@ export function IdeasChoreography() {
     const measureCenters = () => {
       const navBottom = getNavBottom();
       const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
-      // 50% exacto del espacio efectivo visible (descontando la altura del menú superior persistente)
-      const effectiveCenter = navBottom + effectiveHeight / 2;
+      // Umbrales simétricos con 10% de anticipación al centro efectivo (50%):
+      // - Al bajar: 60% efectivo (40% desde el borde inferior)
+      // - Al subir: 40% efectivo (40% desde el borde superior bajo el menú)
+      const downTriggerY = navBottom + effectiveHeight * 0.6;
+      const upTriggerY = navBottom + effectiveHeight * 0.4;
       const rects = blocks.map((el) => el.getBoundingClientRect());
       const centers = rects.map((r) => r.top + r.height / 2);
       const firstBlockTop = rects[0].top;
-      return { effectiveCenter, centers, firstBlockTop };
+      return { downTriggerY, upTriggerY, centers, firstBlockTop };
     };
 
     // Estado inicial: blanco oficial en scrollY=0; si el navegador restauró scroll a mitad
-    // de página, sincroniza de inmediato el bloque cuyo centro ya cruzó el 50% efectivo.
+    // de página, sincroniza de inmediato el bloque cuyo centro ya cruzó el umbral de entrada.
     let currentStage = 0;
     const initialScrollY = window.scrollY;
     if (initialScrollY > 4) {
-      const { effectiveCenter, centers } = measureCenters();
+      const { downTriggerY, centers } = measureCenters();
       for (let i = 0; i < blocks.length; i++) {
-        if (centers[i] <= effectiveCenter) {
+        if (centers[i] <= downTriggerY) {
           currentStage = i + 1;
         }
       }
@@ -158,33 +161,34 @@ export function IdeasChoreography() {
       const scrollingDown = scrollY > prevScrollY;
       const scrollingUp = scrollY < prevScrollY;
 
-      const { effectiveCenter, centers, firstBlockTop } = measureCenters();
+      const { downTriggerY, upTriggerY, centers, firstBlockTop } =
+        measureCenters();
       let nextStage = currentStage;
 
       if (isAtTop) {
         nextStage = 0;
       } else if (scrollingDown) {
-        // Al bajar: cada bloque (1, 2 o 3) dispara su color justo cuando su punto
-        // medio vertical alcanza el 50% del espacio efectivo bajo el menú superior.
+        // Al bajar: cada bloque (1, 2 o 3) dispara su color al alcanzar el 60% efectivo
+        // (40% desde el borde inferior), anticipando los 500ms de transición hacia el centro.
         for (let i = 0; i < blocks.length; i++) {
           const stage = i + 1;
-          if (centers[i] <= effectiveCenter && stage > nextStage) {
+          if (centers[i] <= downTriggerY && stage > nextStage) {
             nextStage = stage;
           }
         }
       } else if (scrollingUp) {
-        // Al subir: al regresar por los bloques 2 y 1, cada cambio se gatilla justo
-        // cuando el punto medio vertical de ese bloque vuelve a alcanzar el 50% efectivo.
+        // Al subir: al regresar por los bloques 2 y 1, cada cambio se gatilla al alcanzar
+        // el 40% efectivo desde arriba (simétrico al 60% al bajar).
         for (let i = blocks.length - 2; i >= 0; i--) {
           const stage = i + 1;
-          if (centers[i] >= effectiveCenter && stage < nextStage) {
+          if (centers[i] >= upTriggerY && stage < nextStage) {
             nextStage = stage;
           }
         }
 
         // Al seguir subiendo desde el Bloque 1 hacia el hero blanco (80% efectivo),
-        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 50% efectivo.
-        if (nextStage <= 1 && firstBlockTop >= effectiveCenter) {
+        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 40% efectivo.
+        if (nextStage <= 1 && firstBlockTop >= upTriggerY) {
           nextStage = 0;
         }
       }
