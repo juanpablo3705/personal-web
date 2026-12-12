@@ -92,11 +92,11 @@ export default function InicioPage() {
     <div className="space-y-20">
       <section
         aria-labelledby="landing-nombre"
-        className="flex min-h-[var(--effective-vh)] flex-col justify-start pt-2 pb-16"
+        className="flex min-h-[var(--effective-vh)] flex-col pt-2 pb-14"
       >
         {/* Bloque superior izquierdo:
             Juan Pablo Oyanedel (Roman) y Analista Programador (Heavy) */}
-        <div className="max-w-xs space-y-0.5">
+        <div className="max-w-xs shrink-0 space-y-0.5">
           <h1
             id="landing-nombre"
             className="font-roman text-sm sm:text-base"
@@ -108,19 +108,21 @@ export default function InicioPage() {
           </p>
         </div>
 
-        {/* Columna izquierda debajo del encabezado */}
-        <div className="mt-10 max-w-[650px] space-y-8 sm:mt-14">
-          <p className="indent-8 font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-            Exploración y desarrollo de software, arquitectura de sistemas y
-            construcción de soluciones digitales donde la precisión técnica
-            converge con la claridad estructural.
-          </p>
-          <p className="indent-8 font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-            El análisis sistemático, combinado con métodos de programación
-            contemporáneos, permite diseñar flujos inteligibles, interfaces
-            singulares y estructuras de datos coherentes, pensadas desde la
-            esencialidad y el rigor compositivo visual.
-          </p>
+        {/* Manifiesto centrado vertical y horizontalmente (sin alterar min-h ni el trigger 55% efectivo) */}
+        <div className="flex flex-1 items-center justify-center py-10">
+          <div className="max-w-3xl space-y-8 text-center">
+            <p className="text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+              Exploración y desarrollo de software, arquitectura de sistemas y
+              construcción de soluciones digitales donde la precisión técnica
+              converge con la claridad estructural.
+            </p>
+            <p className="text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+              El análisis sistemático, combinado con métodos de programación
+              contemporáneos, permite diseñar flujos inteligibles, interfaces
+              singulares y estructuras de datos coherentes, pensadas desde la
+              esencialidad y el rigor compositivo visual.
+            </p>
+          </div>
         </div>
       </section>
 
