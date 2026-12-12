@@ -10,15 +10,11 @@ const NAV_LINKS = [
   { href: "/blog", label: "Blog" },
   { href: "/ideas", label: "Ideas" },
   { href: "/contacto", label: "Contacto" },
-  { href: "/login", label: "CMS" },
 ] as const;
 
 function isCurrentRoute(pathname: string, href: string): boolean {
   if (href === "/") {
     return pathname === "/";
-  }
-  if (href === "/login") {
-    return pathname === "/login" || pathname.startsWith("/dashboard");
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }
