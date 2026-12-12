@@ -7,9 +7,9 @@ type PageMiniHeroProps = {
 };
 
 /**
- * Mini hero editorial reservado al 50% superior de la pantalla bajo el menú persistente
- * (`calc(50svh - 4.5rem)`), con una línea/frase centrada en ambos ejes usando la misma
- * tipografía del manifiesto del Home.
+ * Mini hero editorial reservado al 80% superior de la pantalla bajo el menú persistente
+ * (`calc(80svh - 4.5rem)`), con una línea/frase centrada en ambos ejes usando la misma
+ * tipografía del manifiesto del Home y el contenido asomando debajo como señal de scroll.
  */
 export function PageMiniHero({
   id,
@@ -19,7 +19,7 @@ export function PageMiniHero({
   return (
     <header
       ref={containerRef}
-      className="flex min-h-[max(10rem,calc(50svh-4.5rem))] w-full items-center justify-center py-8 text-center"
+      className="flex min-h-[max(16rem,calc(80svh-4.5rem))] w-full items-center justify-center py-8 text-center"
     >
       <h1
         id={id}

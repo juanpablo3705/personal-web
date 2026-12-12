@@ -25,7 +25,7 @@ function isCurrentRoute(pathname: string, href: string): boolean {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { pendingPathname } = usePublicShell();
+  const { pendingPathname, isInverted } = usePublicShell();
   const activePathname = pendingPathname ?? pathname;
 
   return (
@@ -35,11 +35,17 @@ export function Navbar() {
           <ul className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm sm:gap-x-10 sm:text-base md:gap-x-14">
             {NAV_LINKS.map((item) => {
               const isCurrent = isCurrentRoute(activePathname, item.href);
+              const hideHomeDarkHighlight =
+                item.href === "/" && (isInverted || pendingPathname === "/");
+              const showActiveHighlight = isCurrent && !hideHomeDarkHighlight;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     aria-current={isCurrent ? "page" : undefined}
+                    data-active-highlight={
+                      showActiveHighlight ? "true" : undefined
+                    }
                     className="hyper-link font-roman"
                   >
                     {item.label}

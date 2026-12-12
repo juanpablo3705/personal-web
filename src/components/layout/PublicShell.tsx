@@ -18,6 +18,7 @@ type PublicShellContextValue = {
   setModalOpen: (open: boolean) => void;
   setCustomBg: (color: string | null) => void;
   pendingPathname: string | null;
+  isInverted: boolean;
 };
 
 const PublicShellContext = createContext<PublicShellContextValue>({
@@ -25,6 +26,7 @@ const PublicShellContext = createContext<PublicShellContextValue>({
   setModalOpen: () => {},
   setCustomBg: () => {},
   pendingPathname: null,
+  isInverted: false,
 });
 
 export function usePublicShell() {
@@ -269,7 +271,13 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PublicShellContext.Provider
-      value={{ isModalOpen, setModalOpen, setCustomBg, pendingPathname }}
+      value={{
+        isModalOpen,
+        setModalOpen,
+        setCustomBg,
+        pendingPathname,
+        isInverted,
+      }}
     >
       <div
         inert={isModalOpen || undefined}

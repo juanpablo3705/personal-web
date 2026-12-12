@@ -119,8 +119,8 @@ export function IdeasChoreography() {
       const viewportCenter = window.innerHeight / 2;
       const rects = blocks.map((el) => el.getBoundingClientRect());
       const centers = rects.map((r) => r.top + r.height / 2);
-      const firstHalfHeight = rects[0].height / 2;
-      return { viewportCenter, centers, firstHalfHeight };
+      const firstBlockTop = rects[0].top;
+      return { viewportCenter, centers, firstBlockTop };
     };
 
     // Estado inicial: blanco oficial en scrollY=0; si el navegador restauró scroll a mitad
@@ -148,7 +148,7 @@ export function IdeasChoreography() {
       const scrollingDown = scrollY > prevScrollY;
       const scrollingUp = scrollY < prevScrollY;
 
-      const { viewportCenter, centers, firstHalfHeight } = measureCenters();
+      const { viewportCenter, centers, firstBlockTop } = measureCenters();
       let nextStage = currentStage;
 
       if (isAtTop) {
@@ -172,12 +172,10 @@ export function IdeasChoreography() {
           }
         }
 
-        // Al seguir subiendo desde el Bloque 1 hacia el mini hero blanco (50% superior),
-        // regresa al blanco oficial a mitad de camino de vuelta al tope en cualquier monitor.
-        if (
-          nextStage <= 1 &&
-          centers[0] >= viewportCenter + firstHalfHeight * 0.5
-        ) {
+        // Al seguir subiendo desde el Bloque 1 hacia el hero blanco (80% superior),
+        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 50%
+        // (es decir, cuando el hero vuelve a ocupar toda la mitad superior de la pantalla).
+        if (nextStage <= 1 && firstBlockTop >= viewportCenter) {
           nextStage = 0;
         }
       }
@@ -214,7 +212,7 @@ export function IdeasChoreography() {
       aria-labelledby="ideas-intro"
       className="w-full pb-[max(4rem,calc(50svh-17rem))] font-roman text-sm leading-relaxed sm:text-base"
     >
-      {/* Mini hero editorial del 50% de la pantalla con frase oficial */}
+      {/* Hero editorial del 80% de la pantalla con frase oficial */}
       <PageMiniHero id="ideas-intro">
         otras ideas lejanas al desarrollo de software, como por ejemplo,
       </PageMiniHero>

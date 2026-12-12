@@ -230,14 +230,14 @@ dialog::backdrop,
 }
 
 .hyper-link:hover,
-.hyper-link[aria-current="page"],
+.hyper-link[data-active-highlight="true"],
 .editorial-content a:hover {
   background-color: var(--theme-fg);
   color: var(--theme-bg);
 }
 
 @media (forced-colors: active) {
-  .hyper-link[aria-current="page"] {
+  .hyper-link[data-active-highlight="true"] {
     outline: 1px solid Highlight;
     text-decoration: underline !important;
   }
