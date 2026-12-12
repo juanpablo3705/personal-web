@@ -19,6 +19,7 @@ type PublicShellContextValue = {
   setCustomBg: (color: string | null) => void;
   pendingPathname: string | null;
   isInverted: boolean;
+  isHomeDarkHero: boolean;
 };
 
 const PublicShellContext = createContext<PublicShellContextValue>({
@@ -27,6 +28,7 @@ const PublicShellContext = createContext<PublicShellContextValue>({
   setCustomBg: () => {},
   pendingPathname: null,
   isInverted: false,
+  isHomeDarkHero: false,
 });
 
 export function usePublicShell() {
@@ -58,15 +60,15 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     }
 
     /* =========================================================================
-     * REGLA DE TRIGGER DE TEMA CRÍTICA (NO CAMBIAR A PÍXELES FIJOS)
+     * REGLA DE TRIGGER DE TEMA EN INICIO (PROPORCIONAL, SIN PÍXELES FIJOS)
      *
-     * El elemento centinela invisible (`scrollSentinelRef`) mide exactamente el 55%
-     * del espacio efectivo de pantalla bajo el menú superior (`calc(var(--effective-vh) * 0.55)`).
+     * El centinela invisible (`scrollSentinelRef`) mide `22svh` desde `top: 0`
+     * (~170–200px en notebooks y escritorios, equivalente a ~2 scrolls de rueda).
      *
-     * Mientras el usuario no haya bajado más del 55% del área efectiva visible,
-     * el centinela sigue intersectando el viewport (`entry.isIntersecting === true`).
-     * Al cruzar ese 55%, deja de intersectar y dispara la inversión a blanco sin
-     * ejecutar listeners continuos de scroll ni recalcular en cada tick de rueda.
+     * - `scrollY = 0` y primer scroll: el centinela sigue intersectando el
+     *   viewport → fondo negro (`theme-inverted`) y menú superior oculto.
+     * - Al cruzar `22svh` (~2do scroll): deja de intersectar → fondo transiciona
+     *   a blanco y el menú superior aparece sincronizado en `500ms ease-in-out`.
      * ========================================================================= */
     const sentinel = scrollSentinelRef.current;
     if (!sentinel || typeof IntersectionObserver === "undefined") {
@@ -142,26 +144,13 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
       if (
         anchor.hasAttribute("download") ||
-        anchor.getAttribute("target") === "_blank" ||
-        anchor.hasAttribute("data-modal-internal")
+        anchor.getAttribute("target") === "_blank"
       ) {
         return;
       }
 
       const href = anchor.getAttribute("href");
       if (!href || !href.startsWith("/")) {
-        return;
-      }
-
-      // Cuando se abre un popup en /proyectos o /blog, NO difuminar ni ocultar la página de fondo:
-      // solo invertir los colores de inmediato mientras se abre el popup.
-      const isModalTrigger =
-        anchor.getAttribute("data-modal-trigger") === "true" ||
-        (pathname === "/proyectos" && href.startsWith("/proyectos/")) ||
-        (pathname === "/blog" && href.startsWith("/blog/"));
-
-      if (isModalTrigger) {
-        setModalOpen(true);
         return;
       }
 
@@ -184,13 +173,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
       event.preventDefault();
 
-      const noScroll = anchor.getAttribute("data-no-scroll") === "true";
-      const useReplace = anchor.getAttribute("data-replace") === "true";
-      // Navegación completa (sin rutas interceptadas): evita que, desde la vista directa
-      // de una entrada, "Anterior / Siguiente" abra un popup encima de la página.
-      const useHardNav = anchor.getAttribute("data-hard-nav") === "true";
-
-      shouldScrollTopRef.current = !noScroll;
+      shouldScrollTopRef.current = true;
 
       router.prefetch(href);
 
@@ -208,18 +191,8 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       }
 
       navTimeoutRef.current = setTimeout(() => {
-        if (useHardNav) {
-          window.location.assign(href);
-          return;
-        }
-        if (!noScroll) {
-          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-        }
-        if (useReplace) {
-          router.replace(href, { scroll: false });
-        } else {
-          router.push(href, { scroll: false });
-        }
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        router.push(href, { scroll: false });
       }, 500);
     },
     [pathname, router]
@@ -227,6 +200,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
   const isInverted =
     !forcingWhiteBg && (isModalOpen || (isHomePage && isHomeAtTop));
+
+  const isHomeDarkHero =
+    !forcingWhiteBg &&
+    !isModalOpen &&
+    ((isHomePage && isHomeAtTop && !pendingPathname) ||
+      pendingPathname === "/");
 
   const activeCustomBg =
     !isInverted && !forcingWhiteBg && isIdeasPage ? customBg : null;
@@ -277,6 +256,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         setCustomBg,
         pendingPathname,
         isInverted,
+        isHomeDarkHero,
       }}
     >
       <div
@@ -285,11 +265,13 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         style={customBgStyle}
         className={`public-scope relative min-h-dvh flex flex-col ${themeClass}`}
       >
-        <div
-          ref={scrollSentinelRef}
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[calc(var(--effective-vh)*0.55)] w-0 select-none overflow-hidden opacity-0"
-        />
+        {isHomePage && (
+          <div
+            ref={scrollSentinelRef}
+            aria-hidden="true"
+            className="pointer-events-none absolute top-0 left-0 h-[22svh] w-px select-none overflow-hidden opacity-0"
+          />
+        )}
         <Navbar />
 
         <motion.main

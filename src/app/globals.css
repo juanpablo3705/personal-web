@@ -53,8 +53,6 @@
 :root {
   --blanco: #fbfbf9;
   --negro: #0e0e0e;
-  --background: var(--blanco);
-  --foreground: var(--negro);
   --nav-height: 4.5rem;
   --effective-vh: calc(100svh - var(--nav-height));
   --font-avenir-roman: "AvenirLT-Roman";
@@ -62,8 +60,6 @@
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
   --color-blanco: var(--blanco);
   --color-negro: var(--negro);
   --font-sans: var(--font-avenir-roman);
@@ -164,18 +160,13 @@ html.fonts-ready body {
 }
 
 /* Contención de scroll en modales sin mutar overflow del body (evita saltos de layout) */
-dialog:modal,
 .modal-scroll-contain {
   overscroll-behavior: contain;
 }
 
-dialog::backdrop,
 .modal-backdrop-contain {
   overflow: hidden;
   overscroll-behavior: contain;
-}
-
-.modal-backdrop-contain {
   padding-left: max(1rem, env(safe-area-inset-left, 0px));
   padding-right: max(1rem, env(safe-area-inset-right, 0px));
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));

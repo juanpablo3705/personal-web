@@ -21,13 +21,17 @@ function isCurrentRoute(pathname: string, href: string): boolean {
 
 export function Navbar() {
   const pathname = usePathname();
-  const { pendingPathname, isInverted } = usePublicShell();
+  const { pendingPathname, isInverted, isHomeDarkHero } = usePublicShell();
   const activePathname = pendingPathname ?? pathname;
 
   return (
     <header
       data-site-navbar="true"
-      className="sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)]"
+      aria-hidden={isHomeDarkHero || undefined}
+      inert={isHomeDarkHero || undefined}
+      className={`sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)] transition-opacity duration-500 ease-in-out ${
+        isHomeDarkHero ? "pointer-events-none opacity-0" : "opacity-100"
+      }`}
     >
       <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-5xl items-center justify-end px-6 py-4 sm:px-10 md:px-12">
         <nav aria-label="Navegación principal" className="w-full">

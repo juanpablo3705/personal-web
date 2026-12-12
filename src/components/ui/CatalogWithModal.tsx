@@ -36,7 +36,7 @@ function renderBlogSummary(summary: string, onOpen: () => void) {
   );
 }
 
-export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
+function useCatalogModal(posts: Post[]) {
   const { setModalOpen } = usePublicShell();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
@@ -74,6 +74,28 @@ export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
   const { post: modalPost, prevPost, nextPost } = activeSlug
     ? findPostAndNeighbors(posts, activeSlug)
     : { post: null, prevPost: null, nextPost: null };
+
+  return {
+    activeSlug,
+    setActiveSlug,
+    openModal,
+    closeModal,
+    modalPost,
+    prevPost,
+    nextPost,
+  };
+}
+
+export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
+  const {
+    activeSlug,
+    setActiveSlug,
+    openModal,
+    closeModal,
+    modalPost,
+    prevPost,
+    nextPost,
+  } = useCatalogModal(posts);
 
   return (
     <>
@@ -153,43 +175,15 @@ export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
 }
 
 export function BlogCatalogSection({ posts }: { posts: Post[] }) {
-  const { setModalOpen } = usePublicShell();
-  const [pendingSlug, setPendingSlug] = useState<string | null>(null);
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
-
-  useEffect(() => {
-    return () => {
-      setModalOpen(false);
-    };
-  }, [setModalOpen]);
-
-  useEffect(() => {
-    if (!pendingSlug) {
-      return;
-    }
-    const timerId = window.setTimeout(() => {
-      setActiveSlug(pendingSlug);
-    }, MODAL_OPEN_DELAY_MS);
-
-    return () => {
-      window.clearTimeout(timerId);
-    };
-  }, [pendingSlug]);
-
-  const openModal = (slug: string) => {
-    setModalOpen(true);
-    setPendingSlug(slug);
-  };
-
-  const closeModal = () => {
-    setModalOpen(false);
-    setPendingSlug(null);
-    setActiveSlug(null);
-  };
-
-  const { post: modalPost, prevPost, nextPost } = activeSlug
-    ? findPostAndNeighbors(posts, activeSlug)
-    : { post: null, prevPost: null, nextPost: null };
+  const {
+    activeSlug,
+    setActiveSlug,
+    openModal,
+    closeModal,
+    modalPost,
+    prevPost,
+    nextPost,
+  } = useCatalogModal(posts);
 
   return (
     <>

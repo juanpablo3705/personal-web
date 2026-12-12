@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { usePublicShell } from "@/components/layout/PublicShell";
 import type { Post } from "@/lib/types/database";
@@ -15,8 +14,8 @@ type PostModalProps = {
   prevPost: AdjacentPostLink | null;
   nextPost: AdjacentPostLink | null;
   basePath: "/proyectos" | "/blog";
-  onCloseModal?: () => void;
-  onSelectAdjacent?: (slug: string) => void;
+  onCloseModal: () => void;
+  onSelectAdjacent: (slug: string) => void;
 };
 
 export function PostModal({
@@ -27,15 +26,12 @@ export function PostModal({
   onCloseModal,
   onSelectAdjacent,
 }: PostModalProps) {
-  const router = useRouter();
-  const pathname = usePathname();
   const { setModalOpen } = usePublicShell();
   const contentScrollRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isClosingRef = useRef(false);
   const [fadingFromSlug, setFadingFromSlug] = useState<string | null>(null);
 
-  const isVisible = onCloseModal ? true : pathname !== basePath;
   const isFading = fadingFromSlug === post.slug;
 
   useEffect(() => {
@@ -62,18 +58,24 @@ export function PostModal({
     }
 
     timerRef.current = setTimeout(() => {
-      if (onCloseModal) {
-        onCloseModal();
-      } else {
-        router.back();
-      }
+      onCloseModal();
     }, 500);
-  }, [onCloseModal, post.slug, router, setModalOpen]);
+  }, [onCloseModal, post.slug, setModalOpen]);
 
   const handleNavigateAdjacent = (
     event: React.MouseEvent<HTMLAnchorElement>,
     targetSlug: string
   ) => {
+    if (
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      event.button !== 0
+    ) {
+      return;
+    }
+
     event.preventDefault();
     if (isClosingRef.current) return;
 
@@ -84,24 +86,18 @@ export function PostModal({
     }
 
     timerRef.current = setTimeout(() => {
-      if (onSelectAdjacent) {
-        onSelectAdjacent(targetSlug);
-      } else {
-        router.replace(`${basePath}/${targetSlug}`, { scroll: false });
-      }
+      onSelectAdjacent(targetSlug);
     }, 500);
   };
 
   useEffect(() => {
-    setModalOpen(isVisible);
+    setModalOpen(true);
     return () => {
       setModalOpen(false);
     };
-  }, [isVisible, setModalOpen]);
+  }, [setModalOpen]);
 
   useEffect(() => {
-    if (!isVisible) return;
-
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         handleClose();
@@ -113,13 +109,13 @@ export function PostModal({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isVisible, handleClose]);
+  }, [handleClose]);
 
   useEffect(() => {
     contentScrollRef.current?.scrollTo({ top: 0 });
   }, [post.slug]);
 
-  if (!isVisible || typeof document === "undefined") {
+  if (typeof document === "undefined") {
     return null;
   }
 
@@ -196,9 +192,6 @@ export function PostModal({
             {prevPost && (
               <Link
                 href={`${basePath}/${prevPost.slug}`}
-                replace
-                scroll={false}
-                data-modal-internal="true"
                 onClick={(e) => handleNavigateAdjacent(e, prevPost.slug)}
                 title={prevPost.title}
                 className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
@@ -212,9 +205,6 @@ export function PostModal({
             {nextPost && (
               <Link
                 href={`${basePath}/${nextPost.slug}`}
-                replace
-                scroll={false}
-                data-modal-internal="true"
                 onClick={(e) => handleNavigateAdjacent(e, nextPost.slug)}
                 title={nextPost.title}
                 className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
