@@ -88,8 +88,8 @@ export default function InicioPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
-    /* mantener min-h-[var(--effective-vh)] y space-y-20: sincronizan la entrada del CV con el trigger 55% efectivo */
-    <div className="space-y-20">
+    /* mantener min-h-[var(--effective-vh)] y pt-px en el CV: el hero llena el 100% efectivo y el CV queda oculto justo 1px bajo el pliegue */
+    <div>
       <section
         aria-labelledby="landing-nombre"
         className="flex min-h-[var(--effective-vh)] flex-col pt-2 pb-14"
@@ -126,8 +126,8 @@ export default function InicioPage() {
         </div>
       </section>
 
-      {/* Contenido de CV (integrado en Inicio con colchón pt-8 para la coreografía de inversión 55svh) */}
-      <div className="space-y-16 pt-8 pb-12">
+      {/* Contenido de CV ubicado justo 1px debajo del pliegue inicial */}
+      <div className="space-y-16 pt-px pb-12">
         {/* Experiencia Laboral */}
         <section aria-labelledby="experiencia-titulo" className="space-y-6">
           <h2
