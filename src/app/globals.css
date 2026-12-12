@@ -44,7 +44,7 @@
   initial-value: #0e0e0e;
 }
 
-@property --nav-hl {
+@property --link-hl {
   syntax: "<percentage>";
   inherits: false;
   initial-value: 0%;
@@ -222,10 +222,11 @@ dialog::backdrop,
   font-style: italic;
 }
 
-/* Los hipervínculos nunca van subrayados; leen directamente --theme-fg en cada frame */
+/* Regla universal de hipervínculos en todo el sitio (menú superior, botones de acción y enlaces internos):
+   nunca van subrayados; el highlight (hover y estado activo) interpola --link-hl en 500ms ease-in-out
+   para sincronizarse con --theme-bg y --theme-fg en un único reloj sin retargeting doble */
 .public-scope a,
 .hyper-link,
-.nav-link,
 .editorial-content a {
   text-decoration: none !important;
 }
@@ -233,60 +234,47 @@ dialog::backdrop,
 .hyper-link,
 .editorial-content a {
   display: inline-block;
-  color: var(--theme-fg);
   padding: 0.05em 0.2em;
   margin: -0.05em -0.2em;
-}
-
-.hyper-link:hover,
-.editorial-content a:hover {
-  background-color: var(--theme-fg);
-  color: var(--theme-bg);
-}
-
-/* Enlaces del menú superior persistente:
-   el highlight (activo y hover) interpola --nav-hl en 500ms ease-in-out para sincronizarse
-   exactamente con el reloj de transición negro <-> blanco del Home sin retargeting doble */
-.nav-link {
-  display: inline-block;
-  padding: 0.05em 0.2em;
-  margin: -0.05em -0.2em;
-  --nav-hl: 0%;
+  --link-hl: 0%;
   background-color: transparent;
   color: var(--theme-fg);
-  transition: --nav-hl 500ms ease-in-out;
+  transition: --link-hl 500ms ease-in-out;
 }
 
-.nav-link:hover,
-.nav-link[data-active-highlight="true"] {
-  --nav-hl: 100%;
+.hyper-link:hover:not(:disabled),
+.hyper-link[data-active-highlight="true"],
+.editorial-content a:hover {
+  --link-hl: 100%;
 }
 
 @supports (color: color-mix(in srgb, black 50%, white)) {
-  .nav-link {
+  .hyper-link,
+  .editorial-content a {
     background-color: color-mix(
       in srgb,
       transparent,
-      var(--theme-fg) var(--nav-hl)
+      var(--theme-fg) var(--link-hl)
     );
     color: color-mix(
       in srgb,
       var(--theme-fg),
-      var(--theme-bg) var(--nav-hl)
+      var(--theme-bg) var(--link-hl)
     );
   }
 }
 
 @supports not (color: color-mix(in srgb, black 50%, white)) {
-  .nav-link:hover,
-  .nav-link[data-active-highlight="true"] {
+  .hyper-link:hover:not(:disabled),
+  .hyper-link[data-active-highlight="true"],
+  .editorial-content a:hover {
     background-color: var(--theme-fg);
     color: var(--theme-bg);
   }
 }
 
 @media (forced-colors: active) {
-  .nav-link[data-active-highlight="true"] {
+  .hyper-link[data-active-highlight="true"] {
     outline: 1px solid Highlight;
     text-decoration: underline !important;
   }

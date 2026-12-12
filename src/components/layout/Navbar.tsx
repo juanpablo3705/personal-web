@@ -45,7 +45,7 @@ export function Navbar() {
                     data-active-highlight={
                       showActiveHighlight ? "true" : undefined
                     }
-                    className="nav-link font-roman"
+                    className="hyper-link font-roman"
                   >
                     {item.label}
                   </Link>
