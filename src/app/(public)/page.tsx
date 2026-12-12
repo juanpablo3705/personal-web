@@ -1,3 +1,4 @@
+import { HomeHeroChoreography } from "@/components/ui/HomeHeroChoreography";
 import { getCvPublicUrl } from "@/lib/cv";
 
 type ExperienciaItem = {
@@ -88,47 +89,11 @@ export default function InicioPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
-    /* Hero a 100svh real desde el borde superior (-mt-[var(--nav-height)]) con espacios
-       superior e inferior idénticos y el CV posicionado justo 1px debajo del pliegue */
     <div>
-      <section
-        aria-labelledby="landing-nombre"
-        className="-mt-[var(--nav-height)] flex min-h-[100svh] flex-col justify-center py-10 sm:py-12"
-      >
-        <div className="w-full space-y-[clamp(2.25rem,8svh,6.5rem)]">
-          {/* Bloque superior izquierdo:
-              Juan Pablo Oyanedel (Roman) y Analista Programador (Heavy) */}
-          <div className="max-w-xs space-y-0.5">
-            <h1
-              id="landing-nombre"
-              className="font-roman text-sm sm:text-base"
-            >
-              Juan Pablo Oyanedel
-            </h1>
-            <p className="font-heavy text-sm sm:text-base">
-              Analista Programador
-            </p>
-          </div>
+      <HomeHeroChoreography />
 
-          {/* Manifiesto alineado a la izquierda ocupando todo el ancho del contenedor unificado (referencia editorial) */}
-          <div className="w-full space-y-8 text-left">
-            <p className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-              Exploración y desarrollo de software, arquitectura de sistemas y
-              construcción de soluciones digitales donde la precisión técnica
-              converge con la claridad estructural.
-            </p>
-            <p className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-              El análisis sistemático, combinado con métodos de programación
-              contemporáneos, permite diseñar flujos inteligibles, interfaces
-              singulares y estructuras de datos coherentes, pensadas desde la
-              esencialidad y el rigor compositivo visual.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Contenido de CV ubicado justo 1px debajo del pliegue inicial (100svh + 1px) */}
-      <div className="space-y-16 pt-px pb-12">
+      {/* Contenido de CV ubicado exactamente a la distancia rítmica M1 debajo de Hero 2 */}
+      <div className="space-y-16 pb-12">
         {/* Experiencia Laboral */}
         <section aria-labelledby="experiencia-titulo" className="space-y-6">
           <h2

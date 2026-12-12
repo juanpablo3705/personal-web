@@ -17,6 +17,7 @@ type PublicShellContextValue = {
   isModalOpen: boolean;
   setModalOpen: (open: boolean) => void;
   setCustomBg: (color: string | null) => void;
+  setHomeAtTop: (atTop: boolean) => void;
   pendingPathname: string | null;
   isInverted: boolean;
   isHomeDarkHero: boolean;
@@ -26,6 +27,7 @@ const PublicShellContext = createContext<PublicShellContextValue>({
   isModalOpen: false,
   setModalOpen: () => {},
   setCustomBg: () => {},
+  setHomeAtTop: () => {},
   pendingPathname: null,
   isInverted: false,
   isHomeDarkHero: false,
@@ -48,49 +50,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
   const navTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldScrollTopRef = useRef(false);
-  const scrollSentinelRef = useRef<HTMLDivElement | null>(null);
 
   const isHomePage = pathname === "/";
   const isIdeasPage = pathname === "/ideas";
-
-  // En el Home: fondo negro en el landing superior y transición suave a blanco al hacer scroll hacia abajo
-  useEffect(() => {
-    if (!isHomePage) {
-      return;
-    }
-
-    /* =========================================================================
-     * REGLA DE TRIGGER DE TEMA EN INICIO (PROPORCIONAL, SIN PÍXELES FIJOS)
-     *
-     * El centinela invisible (`scrollSentinelRef`) mide `22svh` desde `top: 0`
-     * (~170–200px en notebooks y escritorios, equivalente a ~2 scrolls de rueda).
-     *
-     * - `scrollY = 0` y primer scroll: el centinela sigue intersectando el
-     *   viewport → fondo negro (`theme-inverted`) y menú superior oculto.
-     * - Al cruzar `22svh` (~2do scroll): deja de intersectar → fondo transiciona
-     *   a blanco y el menú superior aparece sincronizado en `500ms ease-in-out`.
-     * ========================================================================= */
-    const sentinel = scrollSentinelRef.current;
-    if (!sentinel || typeof IntersectionObserver === "undefined") {
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setIsHomeAtTop(entry.isIntersecting);
-        }
-      },
-      { threshold: 0 }
-    );
-
-    observer.observe(sentinel);
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [isHomePage]);
 
   // Cuando la nueva ruta ya se montó, iniciar en el siguiente frame el difuminado de entrada (sin flicker de la vista anterior)
   useEffect(() => {
@@ -254,6 +216,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         isModalOpen,
         setModalOpen,
         setCustomBg,
+        setHomeAtTop: setIsHomeAtTop,
         pendingPathname,
         isInverted,
         isHomeDarkHero,
@@ -265,13 +228,6 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         style={customBgStyle}
         className={`public-scope relative min-h-dvh flex flex-col ${themeClass}`}
       >
-        {isHomePage && (
-          <div
-            ref={scrollSentinelRef}
-            aria-hidden="true"
-            className="pointer-events-none absolute top-0 left-0 h-[22svh] w-px select-none overflow-hidden opacity-0"
-          />
-        )}
         <Navbar />
 
         <motion.main
