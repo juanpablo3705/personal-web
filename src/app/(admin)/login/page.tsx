@@ -1,5 +1,6 @@
 import Link from "next/link";
 import LoginForm from "@/components/admin/LoginForm";
+import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { logoutAction } from "@/lib/actions/auth";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 
@@ -8,15 +9,10 @@ export default async function LoginPage() {
   const activeEmail = isAuthorized && user?.email ? user.email : null;
 
   return (
-    <section aria-labelledby="login-heading" className="space-y-10 pt-6">
-      <header className="border-b border-current pb-4">
-        <h1
-          id="login-heading"
-          className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
-        >
-          CMS / Portal privado
-        </h1>
-      </header>
+    <section aria-labelledby="login-heading" className="pb-6">
+      <PageMiniHero id="login-heading">
+        Acceso privado para administrar publicaciones y contenido del sitio.
+      </PageMiniHero>
 
       <div className="max-w-[560px] space-y-8">
         {activeEmail && (

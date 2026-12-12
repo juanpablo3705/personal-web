@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { usePublicShell } from "./PublicShell";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
-  { href: "/perfil", label: "Perfil" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/blog", label: "Blog" },
   { href: "/ideas", label: "Ideas" },
@@ -25,6 +25,8 @@ function isCurrentRoute(pathname: string, href: string): boolean {
 
 export function Navbar() {
   const pathname = usePathname();
+  const { pendingPathname } = usePublicShell();
+  const activePathname = pendingPathname ?? pathname;
 
   return (
     <header className="sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)]">
@@ -32,7 +34,7 @@ export function Navbar() {
         <nav aria-label="Navegación principal" className="w-full">
           <ul className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm sm:gap-x-10 sm:text-base md:gap-x-14">
             {NAV_LINKS.map((item) => {
-              const isCurrent = isCurrentRoute(pathname, item.href);
+              const isCurrent = isCurrentRoute(activePathname, item.href);
               return (
                 <li key={item.href}>
                   <Link

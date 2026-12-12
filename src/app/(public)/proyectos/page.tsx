@@ -1,4 +1,5 @@
 import { ProyectosCatalogSection } from "@/components/ui/CatalogWithModal";
+import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { Pagination } from "@/components/ui/Pagination";
 import {
   getPublishedPostsPaginated,
@@ -25,23 +26,23 @@ export default async function ProyectosPage({
   } = await getPublishedPostsPaginated("project", page);
 
   return (
-    <section className="space-y-10 pt-6">
-      <header className="border-b border-current pb-4">
-        <h1 className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-          Proyectos
-        </h1>
-      </header>
+    <section aria-labelledby="proyectos-hero" className="pb-6">
+      <PageMiniHero id="proyectos-hero">
+        Selección de proyectos de software, arquitectura e interfaces digitales.
+      </PageMiniHero>
 
-      <ProyectosCatalogSection posts={posts} />
+      <div className="space-y-10">
+        <ProyectosCatalogSection posts={posts} />
 
-      <Pagination
-        basePath="/proyectos"
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalCount={totalCount}
-        hasPrevPage={hasPrevPage}
-        hasNextPage={hasNextPage}
-      />
+        <Pagination
+          basePath="/proyectos"
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          hasPrevPage={hasPrevPage}
+          hasNextPage={hasNextPage}
+        />
+      </div>
     </section>
   );
 }

@@ -299,7 +299,6 @@ export async function savePostAction(
     }
   }
 
-  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/proyectos");
   revalidatePath(`/blog/${finalSlug}`);
@@ -350,7 +349,6 @@ export async function togglePostStatusAction(
     };
   }
 
-  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/proyectos");
   if (updatedPost?.slug) {
@@ -433,7 +431,6 @@ export async function deletePostAction(
     }
   }
 
-  revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath("/proyectos");
   if (targetPost?.slug) {

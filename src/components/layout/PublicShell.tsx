@@ -17,12 +17,14 @@ type PublicShellContextValue = {
   isModalOpen: boolean;
   setModalOpen: (open: boolean) => void;
   setCustomBg: (color: string | null) => void;
+  pendingPathname: string | null;
 };
 
 const PublicShellContext = createContext<PublicShellContextValue>({
   isModalOpen: false,
   setModalOpen: () => {},
   setCustomBg: () => {},
+  pendingPathname: null,
 });
 
 export function usePublicShell() {
@@ -38,6 +40,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [forcingWhiteBg, setForcingWhiteBg] = useState(false);
   const [customBg, setCustomBg] = useState<string | null>(null);
+  const [pendingPathname, setPendingPathname] = useState<string | null>(null);
 
   const navTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldScrollTopRef = useRef(false);
@@ -106,6 +109,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       setModalOpen(false);
       setIsFadingOut(false);
       setForcingWhiteBg(false);
+      setPendingPathname(null);
       if (pathname !== "/ideas") {
         setCustomBg(null);
       }
@@ -167,6 +171,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           navTimeoutRef.current = null;
           setIsFadingOut(false);
           setForcingWhiteBg(false);
+          setPendingPathname(null);
         }
         if (href === "/" && typeof window !== "undefined") {
           event.preventDefault();
@@ -188,6 +193,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       router.prefetch(href);
 
       setIsFadingOut(true);
+      setPendingPathname(targetPathOnly);
       setCustomBg(null);
       if (href !== "/") {
         setForcingWhiteBg(true);
@@ -263,7 +269,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
   return (
     <PublicShellContext.Provider
-      value={{ isModalOpen, setModalOpen, setCustomBg }}
+      value={{ isModalOpen, setModalOpen, setCustomBg, pendingPathname }}
     >
       <div
         inert={isModalOpen || undefined}

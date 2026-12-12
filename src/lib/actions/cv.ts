@@ -87,7 +87,7 @@ export async function uploadCvAction(
     data: { publicUrl },
   } = supabase.storage.from("documents").getPublicUrl("cv_actual.pdf");
 
-  revalidatePath("/perfil");
+  revalidatePath("/");
   revalidatePath("/contacto");
   revalidatePath("/dashboard");
 
@@ -104,7 +104,7 @@ export async function revalidateCvAction(): Promise<void> {
   if (!isAuthorized) {
     return;
   }
-  revalidatePath("/perfil");
+  revalidatePath("/");
   revalidatePath("/contacto");
   revalidatePath("/dashboard");
 }

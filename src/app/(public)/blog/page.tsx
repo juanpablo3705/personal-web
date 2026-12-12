@@ -1,4 +1,5 @@
 import { BlogCatalogSection } from "@/components/ui/CatalogWithModal";
+import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { Pagination } from "@/components/ui/Pagination";
 import {
   getPublishedPostsPaginated,
@@ -23,23 +24,23 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   } = await getPublishedPostsPaginated("blog", page);
 
   return (
-    <section className="space-y-10 pt-6">
-      <header className="border-b border-current pb-4">
-        <h1 className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-          Blog
-        </h1>
-      </header>
+    <section aria-labelledby="blog-hero" className="pb-6">
+      <PageMiniHero id="blog-hero">
+        Notas, ensayos y apuntes sobre programación, sistemas y diseño.
+      </PageMiniHero>
 
-      <BlogCatalogSection posts={posts} />
+      <div className="space-y-10">
+        <BlogCatalogSection posts={posts} />
 
-      <Pagination
-        basePath="/blog"
-        currentPage={currentPage}
-        totalPages={totalPages}
-        totalCount={totalCount}
-        hasPrevPage={hasPrevPage}
-        hasNextPage={hasNextPage}
-      />
+        <Pagination
+          basePath="/blog"
+          currentPage={currentPage}
+          totalPages={totalPages}
+          totalCount={totalCount}
+          hasPrevPage={hasPrevPage}
+          hasNextPage={hasNextPage}
+        />
+      </div>
     </section>
   );
 }

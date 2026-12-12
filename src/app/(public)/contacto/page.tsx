@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import {
   sendContactEmailAction,
   type ContactoActionState,
@@ -21,12 +22,10 @@ export default function ContactoPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
-    <section className="space-y-10 pt-6">
-      <header className="border-b border-current pb-4">
-        <h1 className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-          Formulario de contacto
-        </h1>
-      </header>
+    <section aria-labelledby="contacto-hero" className="pb-6">
+      <PageMiniHero id="contacto-hero">
+        Espacio abierto para conversaciones, proyectos y colaboraciones.
+      </PageMiniHero>
 
       <div aria-label="Formulario para enviar mensaje" className="max-w-2xl">
         {state.success && state.message && (

@@ -230,9 +230,17 @@ dialog::backdrop,
 }
 
 .hyper-link:hover,
+.hyper-link[aria-current="page"],
 .editorial-content a:hover {
   background-color: var(--theme-fg);
   color: var(--theme-bg);
+}
+
+@media (forced-colors: active) {
+  .hyper-link[aria-current="page"] {
+    outline: 1px solid Highlight;
+    text-decoration: underline !important;
+  }
 }
 
 /* Indicador visible de foco por teclado en controles interactivos */

@@ -1,6 +1,6 @@
 /**
  * URL pública del CV (bucket `documents/cv_actual.pdf`) con nombre de descarga
- * amigable. Compartida por /perfil y /contacto.
+ * amigable. Compartida por / y /contacto.
  */
 const CV_PATH =
   "/storage/v1/object/public/documents/cv_actual.pdf?download=CV_JuanPabloOyanedel.pdf";

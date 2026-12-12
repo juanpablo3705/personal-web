@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import CvUploader from "@/components/admin/CvUploader";
 import PostList from "@/components/admin/PostList";
+import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { logoutAction } from "@/lib/actions/auth";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 import type { Post } from "@/lib/types/database";
@@ -25,22 +26,17 @@ export default async function DashboardPage() {
   const posts: Post[] = (postsData as Post[] | null) ?? [];
 
   return (
-    <section aria-labelledby="dashboard-heading" className="space-y-10 pt-6">
-      {/* Cabecera del Panel */}
-      <header className="border-b border-current pb-4">
-        <h1
-          id="dashboard-heading"
-          className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
-        >
-          Panel de administración
-        </h1>
-      </header>
+    <section aria-labelledby="dashboard-heading" className="pb-6">
+      <PageMiniHero id="dashboard-heading">
+        Panel privado para gestionar entradas, proyectos y currículum.
+      </PageMiniHero>
 
-      {/* Bloque superior: estado de sesión, navegación, creación y actualización de CV */}
-      <section
-        aria-label="Acciones principales"
-        className="space-y-8 border-b border-current pb-10"
-      >
+      <div className="space-y-10">
+        {/* Bloque superior: estado de sesión, navegación, creación y actualización de CV */}
+        <section
+          aria-label="Acciones principales"
+          className="space-y-8 border-b border-current pb-10"
+        >
         <div className="flex flex-wrap items-baseline justify-between gap-4">
           <div className="space-y-1">
             <p className="font-heavy text-sm sm:text-base">
@@ -116,6 +112,7 @@ export default async function DashboardPage() {
 
         <PostList posts={posts} />
       </section>
+      </div>
     </section>
   );
 }
