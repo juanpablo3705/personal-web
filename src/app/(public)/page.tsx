@@ -108,15 +108,15 @@ export default function InicioPage() {
           </p>
         </div>
 
-        {/* Manifiesto centrado vertical y horizontalmente (sin alterar min-h ni el trigger 55% efectivo) */}
-        <div className="flex flex-1 items-center justify-center py-10">
-          <div className="max-w-3xl space-y-8 text-center">
-            <p className="text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+        {/* Manifiesto alineado a la izquierda ocupando todo el ancho del contenedor unificado (referencia editorial) */}
+        <div className="flex flex-1 items-center py-10">
+          <div className="w-full space-y-8 text-left">
+            <p className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
               Exploración y desarrollo de software, arquitectura de sistemas y
               construcción de soluciones digitales donde la precisión técnica
               converge con la claridad estructural.
             </p>
-            <p className="text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+            <p className="font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
               El análisis sistemático, combinado con métodos de programación
               contemporáneos, permite diseñar flujos inteligibles, interfaces
               singulares y estructuras de datos coherentes, pensadas desde la

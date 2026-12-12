@@ -21,7 +21,7 @@ export function PostDetailView({
     basePath === "/proyectos" ? "< Volver a Proyectos" : "< Volver al Blog";
 
   return (
-    <article className="mx-auto max-w-4xl space-y-8 pt-6">
+    <article className="w-full space-y-8 pt-6">
       {/* Encabezado de navegación para volver al catálogo */}
       <header className="flex items-center justify-between border-b border-current pb-4">
         <Link

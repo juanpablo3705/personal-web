@@ -230,7 +230,7 @@ export function IdeasChoreography() {
         otras ideas lejanas al desarrollo de software, como por ejemplo,
       </PageMiniHero>
 
-      <div className="mx-auto w-full max-w-5xl">
+      <div className="w-full">
         {/* Bloque 1: Bandcamp (derecha) + texto escalonado centrado verticalmente a la izquierda */}
         <section
           ref={bandcampBlockRef}

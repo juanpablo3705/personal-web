@@ -30,7 +30,7 @@ export default function ContactoPage() {
         Espacio abierto para conversaciones, proyectos y colaboraciones.
       </PageMiniHero>
 
-      <div className="mx-auto grid w-full max-w-5xl grid-cols-1 items-start gap-y-14 md:grid-cols-12 md:gap-x-12 lg:gap-x-20">
+      <div className="grid w-full grid-cols-1 items-start gap-y-14 md:grid-cols-12 md:gap-x-12 lg:gap-x-20">
         {/* Columna izquierda: enlaces directos */}
         <nav
           aria-label="Enlaces directos de contacto"

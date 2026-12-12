@@ -296,7 +296,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           initial={{ opacity: 0 }}
           animate={{ opacity: isFadingOut ? 0 : 1 }}
           transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="w-full flex-1 px-5 pb-20 sm:px-8 md:px-12 lg:px-16"
+          className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20 sm:px-10 md:px-12"
         >
           {children}
         </motion.main>

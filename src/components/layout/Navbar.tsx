@@ -29,7 +29,7 @@ export function Navbar() {
       data-site-navbar="true"
       className="sticky top-0 z-40 w-full bg-[var(--theme-bg)] text-[var(--theme-fg)]"
     >
-      <div className="flex min-h-[var(--nav-height)] w-full items-center justify-end px-5 py-4 sm:px-8 md:px-12 lg:px-16">
+      <div className="mx-auto flex min-h-[var(--nav-height)] w-full max-w-5xl items-center justify-end px-6 py-4 sm:px-10 md:px-12">
         <nav aria-label="Navegación principal" className="w-full">
           <ul className="flex flex-wrap items-center justify-end gap-x-6 gap-y-2 text-sm sm:gap-x-10 sm:text-base md:gap-x-14">
             {NAV_LINKS.map((item) => {
