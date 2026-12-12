@@ -15,7 +15,7 @@ const initialState: ContactoActionState = {
 };
 
 const UNDERLINE_FIELD_CLASS =
-  "min-h-12 w-full border-0 border-b border-current bg-transparent px-0 py-2.5 font-roman text-base placeholder:opacity-40 focus:shadow-[inset_0_-1px_0_currentColor] disabled:cursor-not-allowed disabled:opacity-50";
+  "underline-field min-h-12 w-full border-0 border-b border-current bg-transparent px-0 py-2.5 font-roman text-base placeholder:opacity-40 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function ContactoPage() {
   const [state, formAction, isPending] = useActionState(
@@ -40,7 +40,7 @@ export default function ContactoPage() {
             href="mailto:juanpablo3705@gmail.com"
             className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
           >
-            Enviar correo &gt;
+            Correo electrónico &gt;
           </a>
           <a
             href="https://github.com/juanpablo3705"

@@ -298,6 +298,19 @@ dialog::backdrop,
   outline-offset: 2px;
 }
 
+/* Campos de línea inferior en Contacto: sin recuadro perimetral al hacer foco;
+   refuerzo sutil sobre la propia línea inferior y ocultamiento del placeholder */
+.public-scope .underline-field:focus,
+.public-scope .underline-field:focus-visible {
+  outline: 2px solid transparent;
+  outline-offset: 0;
+  box-shadow: inset 0 -1px 0 var(--theme-fg);
+}
+
+.public-scope .underline-field:focus::placeholder {
+  opacity: 0;
+}
+
 /* Tabla responsive accesible del CMS basada en container queries */
 .cms-table-wrap {
   overflow-x: auto;
