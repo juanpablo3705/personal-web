@@ -99,15 +99,6 @@ html:has(.public-scope.theme-custom-bg) {
   --theme-fg: #0e0e0e;
 }
 
-/* Scroll Snap nativo exclusivo para la coreografía de 3 momentos en Inicio (/).
-   Respeta prefers-reduced-motion y compensa la altura del menú sticky en los anclajes. */
-@media (prefers-reduced-motion: no-preference) {
-  html.home-scroll-snap {
-    scroll-snap-type: y mandatory;
-    scroll-padding-top: var(--nav-height);
-  }
-}
-
 body {
   background-color: var(--theme-bg);
   color: var(--theme-fg);

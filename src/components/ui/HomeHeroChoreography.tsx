@@ -3,6 +3,11 @@
 import { useEffect, useRef } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
 
+const STEP_ANIMATION_MS = 500;
+const STEP_SETTLE_PAUSE_MS = 350;
+const CV_TOP_TOLERANCE_PX = 4;
+const TOUCH_SWIPE_THRESHOLD_PX = 24;
+
 function getNavbarHeight(): number {
   const header = document.querySelector<HTMLElement>(
     'header[data-site-navbar="true"]'
@@ -10,70 +15,388 @@ function getNavbarHeight(): number {
   return header ? Math.max(0, header.getBoundingClientRect().height) : 0;
 }
 
+function normalizeWheelDeltaY(event: WheelEvent): number {
+  if (event.deltaMode === 1) {
+    // Firefox (Linux/Windows) reporta deltaMode = DOM_DELTA_LINE (ej. 3 líneas)
+    return event.deltaY * 32;
+  }
+  if (event.deltaMode === 2) {
+    return event.deltaY * window.innerHeight;
+  }
+  return event.deltaY;
+}
+
+function easeInOutCubic(t: number): number {
+  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+}
+
 export function HomeHeroChoreography() {
-  const { setHomeAtTop } = usePublicShell();
+  const { isModalOpen, setHomeAtTop } = usePublicShell();
+  const hero1SectionRef = useRef<HTMLElement | null>(null);
   const hero2SectionRef = useRef<HTMLElement | null>(null);
+  const isModalOpenRef = useRef(isModalOpen);
 
-  // Activa CSS Scroll Snap nativo en <html> exclusivamente mientras se está en Inicio (/).
-  // Al navegar hacia cualquier otra ruta se limpia de inmediato sin afectar el resto del sitio.
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("home-scroll-snap");
-    return () => {
-      root.classList.remove("home-scroll-snap");
-    };
-  }, []);
+    isModalOpenRef.current = isModalOpen;
+  }, [isModalOpen]);
 
-  // Sincronización cromática (negro ↔ blanco) y menú superior durante el snap de 3 momentos:
-  // - Momento 1 (Hero 1 anclado en scrollY = 0): hero2Top === navHeight + effectiveHeight → negro, menú oculto.
-  // - Momento 2 (Hero 2 anclado bajo el menú): hero2Top === navHeight → blanco, menú visible.
-  // - El punto medio exacto (navHeight + effectiveHeight * 0.5) dispara la transición de 500ms
-  //   a mitad del desplazamiento del snap en ambos sentidos y evita cualquier fallo por subpíxeles.
+  // Coreografía controlada de 3 momentos en Inicio:
+  // - Momento 0 (Hero 1, scrollY = 0): negro, menú oculto, nombre/carrera arriba y Párrafo 1 centrado en 100svh.
+  // - Momento 1 (Hero 2, scrollY = hero2Y): blanco + menú visible, Párrafo 2 solo y centrado ópticamente bajo el menú.
+  // - Momento 2 (CV, scrollY = cvY): Experiencia laboral bajo el menú sticky; tras la breve pausa de asentamiento,
+  //   scroll 100% libre dentro de todo el CV.
+  // Cada salto dura exactamente 500ms ease-in-out (sincronizado con --theme-bg, --theme-fg y el menú) más una
+  // breve pausa (350ms) que absorbe inercia o giros largos de rueda para impedir saltarse pasos o correr el CV.
   useEffect(() => {
+    const hero1Section = hero1SectionRef.current;
     const hero2Section = hero2SectionRef.current;
-    if (!hero2Section) {
+    if (!hero1Section || !hero2Section) {
       return;
     }
 
     let active = true;
-    let rafId: number | null = null;
+    let isAnimating = false;
+    let lockedUntil = 0;
+    let animFrameId: number | null = null;
+    let scrollRafId: number | null = null;
+    let touchStartY: number | null = null;
+    let touchStartX: number | null = null;
+    let touchHandled = false;
 
-    const evaluate = () => {
-      rafId = null;
-      if (!active) return;
+    const getMetrics = () => {
+      const navHeight = getNavbarHeight();
+      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
+      const scrollY = window.scrollY;
+      const hero1Rect = hero1Section.getBoundingClientRect();
+      const hero2Rect = hero2Section.getBoundingClientRect();
+      const cvEl = document.querySelector<HTMLElement>('[data-home-cv="true"]');
+      const cvRect = cvEl?.getBoundingClientRect() ?? null;
 
-      if (window.scrollY <= 2) {
+      const hero2Y = Math.max(0, Math.round(hero2Rect.top + scrollY - navHeight));
+      const cvY = cvRect
+        ? Math.max(hero2Y + 1, Math.round(cvRect.top + scrollY - navHeight))
+        : Math.max(hero2Y + 1, Math.round(hero2Rect.bottom + scrollY - navHeight));
+
+      // Si el viewport es tan pequeño que alguno de los heroes supera su alto útil,
+      // desactivamos el bloqueo por pasos para que nunca quede texto inaccesible.
+      const canUseStepChoreography =
+        hero1Rect.height <= window.innerHeight + 6 &&
+        hero2Rect.height <= effectiveHeight + 6;
+
+      return {
+        navHeight,
+        effectiveHeight,
+        scrollY,
+        hero2Rect,
+        hero2Y,
+        cvY,
+        canUseStepChoreography,
+      };
+    };
+
+    const syncThemeFromScroll = () => {
+      scrollRafId = null;
+      if (!active || isAnimating) {
+        return;
+      }
+
+      const { navHeight, effectiveHeight, scrollY, hero2Rect } = getMetrics();
+      if (scrollY <= 2) {
         setHomeAtTop(true);
         return;
       }
 
-      const navHeight = getNavbarHeight();
-      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
       const midpointY = navHeight + effectiveHeight * 0.5;
-      const hero2Top = hero2Section.getBoundingClientRect().top;
-
-      setHomeAtTop(hero2Top > midpointY);
+      setHomeAtTop(hero2Rect.top > midpointY);
     };
 
-    const scheduleEvaluate = () => {
-      if (!active) return;
-      if (rafId === null) {
-        rafId = window.requestAnimationFrame(evaluate);
+    const scheduleThemeSync = () => {
+      if (!active || isAnimating) return;
+      if (scrollRafId === null) {
+        scrollRafId = window.requestAnimationFrame(syncThemeFromScroll);
       }
     };
 
-    evaluate();
-    document.fonts?.ready.then(scheduleEvaluate).catch(() => {});
+    const goToStep = (
+      step: 0 | 1 | 2,
+      options?: { durationMs?: number; pauseMs?: number }
+    ) => {
+      const { hero2Y, cvY } = getMetrics();
+      const targetY = step === 0 ? 0 : step === 1 ? hero2Y : cvY;
+      const startY = window.scrollY;
 
-    window.addEventListener("scroll", scheduleEvaluate, { passive: true });
-    window.addEventListener("resize", scheduleEvaluate, { passive: true });
+      // Sincroniza el color y el menú en el mismo frame exacto que inicia el movimiento
+      setHomeAtTop(step === 0);
+
+      const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      const durationMs = prefersReducedMotion
+        ? 0
+        : (options?.durationMs ?? STEP_ANIMATION_MS);
+      const pauseMs = options?.pauseMs ?? STEP_SETTLE_PAUSE_MS;
+
+      if (animFrameId !== null) {
+        window.cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+
+      const now = performance.now();
+      lockedUntil = now + durationMs + pauseMs;
+
+      if (durationMs === 0 || Math.abs(targetY - startY) < 1) {
+        isAnimating = false;
+        window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
+        return;
+      }
+
+      isAnimating = true;
+      const startTime = now;
+
+      const tick = (frameNow: number) => {
+        if (!active) return;
+
+        const elapsed = frameNow - startTime;
+        const progress = Math.min(1, elapsed / durationMs);
+        const eased = easeInOutCubic(progress);
+        const currentY = startY + (targetY - startY) * eased;
+
+        window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
+
+        if (progress < 1) {
+          animFrameId = window.requestAnimationFrame(tick);
+        } else {
+          animFrameId = null;
+          isAnimating = false;
+          window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
+        }
+      };
+
+      animFrameId = window.requestAnimationFrame(tick);
+    };
+
+    const handleDirectionalGesture = (
+      direction: 1 | -1,
+      magnitudePx: number
+    ): boolean => {
+      if (isModalOpenRef.current) {
+        return false;
+      }
+
+      const metrics = getMetrics();
+      if (!metrics.canUseStepChoreography) {
+        return false;
+      }
+
+      if (isAnimating || performance.now() < lockedUntil) {
+        return true;
+      }
+
+      const { scrollY, hero2Y, cvY } = metrics;
+      const heroMidThreshold = hero2Y * 0.5;
+
+      // Zona 0: Hero 1
+      if (scrollY < heroMidThreshold) {
+        if (direction > 0) {
+          goToStep(1);
+          return true;
+        }
+        if (scrollY > 0) {
+          goToStep(0);
+          return true;
+        }
+        return false;
+      }
+
+      // Zona 1: Hero 2
+      if (scrollY < cvY - CV_TOP_TOLERANCE_PX) {
+        goToStep(direction > 0 ? 2 : 0);
+        return true;
+      }
+
+      // Zona 2: exactamente en el tope del CV
+      if (scrollY <= cvY + CV_TOP_TOLERANCE_PX) {
+        if (direction < 0) {
+          goToStep(1);
+          return true;
+        }
+        // Bajando desde el tope del CV: scroll libre nativo
+        return false;
+      }
+
+      // Zona 3: dentro del CV (debajo del tope)
+      if (direction < 0) {
+        // Si un scroll hacia arriba dentro del CV está a punto de sobrepasar el tope del CV,
+        // frena limpiamente en el tope del CV (Momento 3) con una breve pausa en lugar de
+        // asomar Hero 2 o saltar directo sin querer.
+        const distanceToCvTop = scrollY - cvY;
+        const approachBuffer = Math.max(140, magnitudePx * 1.15);
+        if (distanceToCvTop <= approachBuffer) {
+          goToStep(2, { durationMs: 240, pauseMs: 320 });
+          return true;
+        }
+      }
+
+      return false;
+    };
+
+    const handleWheel = (event: WheelEvent) => {
+      if (event.ctrlKey || isModalOpenRef.current) {
+        return;
+      }
+
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) {
+        return;
+      }
+
+      // Durante la animación (500ms) y la pausa de asentamiento (350ms), absorbe cualquier
+      // evento residual de rueda o trackpad (incluso micro-deltas) para evitar desvío de 1-2px.
+      if (isAnimating || performance.now() < lockedUntil) {
+        event.preventDefault();
+        return;
+      }
+
+      const deltaY = normalizeWheelDeltaY(event);
+      if (Math.abs(deltaY) < 4) {
+        return;
+      }
+
+      const direction: 1 | -1 = deltaY > 0 ? 1 : -1;
+      if (handleDirectionalGesture(direction, Math.abs(deltaY))) {
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        touchStartY = null;
+        touchStartX = null;
+        return;
+      }
+      touchStartY = event.touches[0].clientY;
+      touchStartX = event.touches[0].clientX;
+      touchHandled = false;
+    };
+
+    const handleTouchMove = (event: TouchEvent) => {
+      if (isModalOpenRef.current || event.touches.length !== 1) {
+        return;
+      }
+
+      if (isAnimating || performance.now() < lockedUntil) {
+        event.preventDefault();
+        return;
+      }
+
+      if (touchStartY === null || touchStartX === null) {
+        return;
+      }
+
+      const dy = touchStartY - event.touches[0].clientY;
+      const dx = touchStartX - event.touches[0].clientX;
+
+      if (Math.abs(dx) > Math.abs(dy)) {
+        return;
+      }
+
+      if (touchHandled) {
+        event.preventDefault();
+        return;
+      }
+
+      if (Math.abs(dy) < TOUCH_SWIPE_THRESHOLD_PX) {
+        const metrics = getMetrics();
+        if (
+          metrics.canUseStepChoreography &&
+          metrics.scrollY < metrics.cvY - CV_TOP_TOLERANCE_PX
+        ) {
+          event.preventDefault();
+        }
+        return;
+      }
+
+      const direction: 1 | -1 = dy > 0 ? 1 : -1;
+      if (handleDirectionalGesture(direction, Math.abs(dy))) {
+        touchHandled = true;
+        event.preventDefault();
+      }
+    };
+
+    const handleTouchEnd = () => {
+      touchStartY = null;
+      touchStartX = null;
+      touchHandled = false;
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (isModalOpenRef.current || event.metaKey || event.ctrlKey || event.altKey) {
+        return;
+      }
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (event.key === "Home") {
+        const metrics = getMetrics();
+        if (metrics.canUseStepChoreography && metrics.scrollY > 0) {
+          event.preventDefault();
+          goToStep(0);
+        }
+        return;
+      }
+
+      const isDown =
+        event.key === "ArrowDown" ||
+        event.key === "PageDown" ||
+        (event.key === " " && !event.shiftKey);
+      const isUp =
+        event.key === "ArrowUp" ||
+        event.key === "PageUp" ||
+        (event.key === " " && event.shiftKey);
+
+      if (!isDown && !isUp) {
+        return;
+      }
+
+      const direction: 1 | -1 = isDown ? 1 : -1;
+      if (handleDirectionalGesture(direction, 120)) {
+        event.preventDefault();
+      }
+    };
+
+    syncThemeFromScroll();
+    document.fonts?.ready.then(scheduleThemeSync).catch(() => {});
+
+    window.addEventListener("wheel", handleWheel, { passive: false });
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    window.addEventListener("keydown", handleKeyDown);
+    window.addEventListener("scroll", scheduleThemeSync, { passive: true });
+    window.addEventListener("resize", scheduleThemeSync, { passive: true });
 
     return () => {
       active = false;
-      window.removeEventListener("scroll", scheduleEvaluate);
-      window.removeEventListener("resize", scheduleEvaluate);
-      if (rafId !== null) {
-        window.cancelAnimationFrame(rafId);
+      window.removeEventListener("wheel", handleWheel);
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchmove", handleTouchMove);
+      window.removeEventListener("touchend", handleTouchEnd);
+      window.removeEventListener("keydown", handleKeyDown);
+      window.removeEventListener("scroll", scheduleThemeSync);
+      window.removeEventListener("resize", scheduleThemeSync);
+      if (animFrameId !== null) {
+        window.cancelAnimationFrame(animFrameId);
+      }
+      if (scrollRafId !== null) {
+        window.cancelAnimationFrame(scrollRafId);
       }
     };
   }, [setHomeAtTop]);
@@ -81,11 +404,11 @@ export function HomeHeroChoreography() {
   return (
     <>
       {/* Momento 1: Hero 1 a 100svh completo sin menú superior.
-          -scroll-mt-[var(--nav-height)] compensa scroll-padding-top para anclar exactamente en scrollY = 0.
           Grid 1fr / auto / 1fr centra SOLO el Párrafo 1 en 100svh mientras Nombre y Carrera quedan arriba. */}
       <section
+        ref={hero1SectionRef}
         aria-labelledby="landing-nombre"
-        className="-mt-[var(--nav-height)] -scroll-mt-[var(--nav-height)] grid min-h-[100svh] snap-start snap-always grid-rows-[1fr_auto_1fr]"
+        className="-mt-[var(--nav-height)] grid min-h-[100svh] grid-rows-[1fr_auto_1fr]"
       >
         <div className="max-w-xs self-start space-y-0.5 pt-[clamp(2.5rem,9svh,5rem)] pb-8">
           <h1
@@ -109,12 +432,12 @@ export function HomeHeroChoreography() {
       </section>
 
       {/* Momento 2: Hero 2 ocupa exactamente el 100% efectivo bajo el menú (`min-h-[var(--effective-vh)]`).
-          snap-start + snap-always garantiza que el primer scroll siempre frene aquí con Hero 2 solo
-          y centrado ópticamente bajo el menú, mientras Hero 1 ya salió arriba y el CV queda oculto abajo. */}
+          Al primer scroll desde Hero 1, el controlador lleva suavemente a este encuadre exacto en 500ms
+          junto con el paso negro → blanco y la aparición del menú superior, manteniendo el CV oculto debajo. */}
       <section
         ref={hero2SectionRef}
         aria-label="Continuación del manifiesto"
-        className="flex min-h-[var(--effective-vh)] w-full snap-start snap-always items-center pt-4 pb-8 sm:pb-10"
+        className="flex min-h-[var(--effective-vh)] w-full items-center pt-4 pb-8 sm:pb-10"
       >
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
           El análisis sistemático, combinado con métodos de programación

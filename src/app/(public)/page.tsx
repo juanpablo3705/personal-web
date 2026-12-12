@@ -92,8 +92,8 @@ export default function InicioPage() {
     <div>
       <HomeHeroChoreography />
 
-      {/* Momento 3: CV anclado bajo el menú sticky en el segundo scroll; scroll-mb-20 cubre el pb-20 de <main> para scroll libre hasta el final */}
-      <div className="snap-start scroll-mb-20 space-y-16 pt-6 pb-12">
+      {/* Momento 3: CV anclado limpiamente bajo el menú sticky en el segundo scroll, con scroll libre interior */}
+      <div data-home-cv="true" className="space-y-16 pt-6 pb-12">
         {/* Experiencia Laboral */}
         <section aria-labelledby="experiencia-titulo" className="space-y-6">
           <h2
