@@ -46,6 +46,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
 
   const navTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const shouldScrollTopRef = useRef(false);
+  const scrollSentinelRef = useRef<HTMLDivElement | null>(null);
 
   const isHomePage = pathname === "/";
   const isIdeasPage = pathname === "/ideas";
@@ -59,87 +60,33 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     /* =========================================================================
      * REGLA DE TRIGGER DE TEMA CRÍTICA (NO CAMBIAR A PÍXELES FIJOS)
      *
-     * Se observa la mitad superior exacta del hero (`[data-home-hero-half="true"]`,
-     * `h-1/2` dentro del `<section data-home-hero="true">`), cuyo borde inferior
-     * marca el punto fijo al 50% vertical real del hero.
+     * El elemento centinela invisible (`scrollSentinelRef`) mide exactamente el 55%
+     * del espacio efectivo de pantalla bajo el menú superior (`calc(var(--effective-vh) * 0.55)`).
      *
-     * El `rootMargin` descuenta la altura real del menú superior sticky
-     * (`header[data-site-navbar="true"]`) y se re-sincroniza con `ResizeObserver`.
-     * Así, mientras menos del 50% del hero haya salido bajo el menú superior,
-     * el centinela sigue intersectando el área efectiva (`theme-inverted` negro).
-     * Al desaparecer exactamente el 50% del hero, deja de intersectar y dispara
-     * la inversión a blanco (y vuelve a negro al cruzar de regreso ese mismo 50%).
+     * Mientras el usuario no haya bajado más del 55% del área efectiva visible,
+     * el centinela sigue intersectando el viewport (`entry.isIntersecting === true`).
+     * Al cruzar ese 55%, deja de intersectar y dispara la inversión a blanco sin
+     * ejecutar listeners continuos de scroll ni recalcular en cada tick de rueda.
      * ========================================================================= */
-    if (typeof IntersectionObserver === "undefined") {
+    const sentinel = scrollSentinelRef.current;
+    if (!sentinel || typeof IntersectionObserver === "undefined") {
       return;
     }
 
-    let observer: IntersectionObserver | null = null;
-    let resizeObserver: ResizeObserver | null = null;
-    let frameId: number | null = null;
-    let currentNavHeight = -1;
-    let attempts = 0;
-
-    const setup = () => {
-      const heroHalf = document.querySelector<HTMLElement>(
-        '[data-home-hero-half="true"]'
-      );
-      if (!heroHalf) {
-        if (attempts < 10) {
-          attempts += 1;
-          frameId = window.requestAnimationFrame(setup);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry) {
+          setIsHomeAtTop(entry.isIntersecting);
         }
-        return;
-      }
+      },
+      { threshold: 0 }
+    );
 
-      const header = document.querySelector<HTMLElement>(
-        'header[data-site-navbar="true"]'
-      );
-
-      const connectObserver = () => {
-        const navHeight = header
-          ? Math.max(0, Math.round(header.getBoundingClientRect().height))
-          : 0;
-
-        if (observer && navHeight === currentNavHeight) {
-          return;
-        }
-
-        currentNavHeight = navHeight;
-        observer?.disconnect();
-
-        observer = new IntersectionObserver(
-          (entries) => {
-            const entry = entries[0];
-            if (entry) {
-              setIsHomeAtTop(entry.isIntersecting);
-            }
-          },
-          {
-            rootMargin: `-${navHeight}px 0px 0px 0px`,
-            threshold: 0,
-          }
-        );
-
-        observer.observe(heroHalf);
-      };
-
-      connectObserver();
-
-      if (header && typeof ResizeObserver !== "undefined") {
-        resizeObserver = new ResizeObserver(connectObserver);
-        resizeObserver.observe(header);
-      }
-    };
-
-    setup();
+    observer.observe(sentinel);
 
     return () => {
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId);
-      }
-      observer?.disconnect();
-      resizeObserver?.disconnect();
+      observer.disconnect();
     };
   }, [isHomePage]);
 
@@ -338,6 +285,11 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         style={customBgStyle}
         className={`public-scope relative min-h-dvh flex flex-col ${themeClass}`}
       >
+        <div
+          ref={scrollSentinelRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-[calc(var(--effective-vh)*0.55)] w-0 select-none overflow-hidden opacity-0"
+        />
         <Navbar />
 
         <motion.main
