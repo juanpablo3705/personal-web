@@ -292,6 +292,12 @@ dialog::backdrop,
   }
 }
 
+/* Recorte óptico del interlineado fantasma superior/inferior en títulos de hero
+   para centrar visualmente contra el alto real de las letras sin alterar leading-[1.32] interno */
+.hero-text-trim {
+  text-box: trim-both cap alphabetic;
+}
+
 /* Indicador visible de foco por teclado en controles interactivos */
 .public-scope :is(a, button, input, textarea, select, [tabindex]):focus-visible {
   outline: 2px solid var(--theme-fg);
