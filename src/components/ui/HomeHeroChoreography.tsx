@@ -1,73 +1,25 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
-
-const useIsomorphicLayoutEffect =
-  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 export function HomeHeroChoreography() {
   const { setHomeAtTop } = usePublicShell();
-
-  const hero1SectionRef = useRef<HTMLElement | null>(null);
-  const hero1ContentRef = useRef<HTMLDivElement | null>(null);
   const hero2SectionRef = useRef<HTMLElement | null>(null);
-  const hero2TextRef = useRef<HTMLParagraphElement | null>(null);
 
-  // Sincroniza el espacio inferior de Hero 2 exactamente con el espacio inferior real
-  // de Hero 1 (M1), garantizando que:
-  //   distancia(borde superior → Hero 1) === distancia(Hero 1 → Hero 2) === distancia(Hero 2 → CV)
-  // en cualquier tamaño de pantalla y densidad tipográfica.
-  useIsomorphicLayoutEffect(() => {
-    const hero1Section = hero1SectionRef.current;
-    const hero1Content = hero1ContentRef.current;
-    const hero2Section = hero2SectionRef.current;
-
-    if (!hero1Section || !hero1Content || !hero2Section) {
-      return;
-    }
-
-    let active = true;
-
-    const syncRhythmGap = () => {
-      if (!active) return;
-      const sectionRect = hero1Section.getBoundingClientRect();
-      const contentRect = hero1Content.getBoundingClientRect();
-      const bottomGap = Math.max(
-        48,
-        Math.round(sectionRect.bottom - contentRect.bottom)
-      );
-      hero2Section.style.paddingBottom = `${bottomGap}px`;
-    };
-
-    syncRhythmGap();
-
-    const resizeObserver =
-      typeof ResizeObserver !== "undefined"
-        ? new ResizeObserver(syncRhythmGap)
-        : null;
-
-    if (resizeObserver) {
-      resizeObserver.observe(hero1Section);
-      resizeObserver.observe(hero1Content);
-    }
-
-    window.addEventListener("resize", syncRhythmGap, { passive: true });
-    document.fonts?.ready.then(syncRhythmGap).catch(() => {});
-
-    return () => {
-      active = false;
-      resizeObserver?.disconnect();
-      window.removeEventListener("resize", syncRhythmGap);
-    };
-  }, []);
-
-  // Coreografía de color y menú superior en Inicio:
-  // cambia de negro → blanco (y revela el menú en 500ms ease-in-out) exactamente
-  // cuando el centro vertical del Párrafo 2 alcanza el centro vertical efectivo de la pantalla.
+  // Coreografía de 3 momentos en Inicio:
+  // - Momento 1 (scrollY = 0): Hero 1 ocupa 100svh completo en negro sin menú superior,
+  //   con Nombre/Carrera arriba (referencia theelisabeth) y Párrafo 1 centrado en 100svh.
+  // - Momento 2: Hero 2 ocupa exactamente 100% del espacio efectivo bajo el menú
+  //   (`min-h-[var(--effective-vh)]`). En el instante exacto en que su centro vertical
+  //   alcanza el centro vertical efectivo (descontando el menú sticky), Hero 1 ya quedó
+  //   oculto tras el menú, Hero 2 se ve solo y centrado ópticamente bajo el menú, el CV
+  //   permanece oculto 1px bajo el borde inferior, y en ese mismo frame el fondo pasa
+  //   de negro a blanco mientras aparece el menú superior en 500ms ease-in-out.
+  // - Momento 3: al seguir bajando, aparece el CV a partir del siguiente píxel.
   useEffect(() => {
-    const hero2Text = hero2TextRef.current;
-    if (!hero2Text) {
+    const hero2Section = hero2SectionRef.current;
+    if (!hero2Section) {
       return;
     }
 
@@ -94,12 +46,9 @@ export function HomeHeroChoreography() {
       const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
       const effectiveCenterY = navBottom + effectiveHeight / 2;
 
-      const textRect = hero2Text.getBoundingClientRect();
-      const hero2CenterY = textRect.top + textRect.height / 2;
+      const hero2Rect = hero2Section.getBoundingClientRect();
+      const hero2CenterY = hero2Rect.top + hero2Rect.height / 2;
 
-      // Mientras el centro del Párrafo 2 esté por debajo del centro efectivo de la pantalla,
-      // se mantiene el modo oscuro (Hero 1 / entrada de Hero 2). Al centrarse y superarlo,
-      // pasa a blanco y aparece el menú superior de forma simultánea.
       setHomeAtTop(hero2CenterY > effectiveCenterY);
     };
 
@@ -128,50 +77,43 @@ export function HomeHeroChoreography() {
 
   return (
     <>
-      {/* Hero 1: 100svh real desde el borde superior con espacios superior e inferior idénticos (M1) */}
+      {/* Momento 1: Hero 1 a 100svh completo sin menú superior.
+          Grid 1fr / auto / 1fr garantiza que SOLO el Párrafo 1 quede centrado verticalmente
+          en el 100svh total mientras Nombre y Carrera se posicionan arriba como en la referencia. */}
       <section
-        ref={hero1SectionRef}
         aria-labelledby="landing-nombre"
-        className="-mt-[var(--nav-height)] flex min-h-[100svh] flex-col justify-center py-10 sm:py-12"
+        className="-mt-[var(--nav-height)] grid min-h-[100svh] grid-rows-[1fr_auto_1fr]"
       >
-        <div
-          ref={hero1ContentRef}
-          className="w-full space-y-[clamp(2.75rem,10svh,7.5rem)]"
-        >
-          {/* Bloque superior izquierdo:
-              Juan Pablo Oyanedel (Roman) y Analista Programador (Heavy) */}
-          <div className="max-w-xs space-y-0.5">
-            <h1
-              id="landing-nombre"
-              className="font-roman text-sm sm:text-base"
-            >
-              Juan Pablo Oyanedel
-            </h1>
-            <p className="font-heavy text-sm sm:text-base">
-              Analista Programador
-            </p>
-          </div>
-
-          {/* Párrafo 1 del manifiesto alineado a la izquierda */}
-          <p className="w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-            Exploración y desarrollo de software, arquitectura de sistemas y
-            construcción de soluciones digitales donde la precisión técnica
-            converge con la claridad estructural.
+        <div className="max-w-xs self-start space-y-0.5 pt-[clamp(2.5rem,9svh,5rem)] pb-8">
+          <h1
+            id="landing-nombre"
+            className="font-roman text-sm sm:text-base"
+          >
+            Juan Pablo Oyanedel
+          </h1>
+          <p className="font-heavy text-sm sm:text-base">
+            Analista Programador
           </p>
         </div>
+
+        <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
+          Exploración y desarrollo de software, arquitectura de sistemas y
+          construcción de soluciones digitales donde la precisión técnica
+          converge con la claridad estructural.
+        </p>
+
+        <div aria-hidden="true" />
       </section>
 
-      {/* Hero 2: comienza justo 1px bajo 100svh (distancia M1 desde Párrafo 1)
-          y replica exactamente M1 debajo hacia el CV para quedar centrado entre ambos */}
+      {/* Momento 2: Hero 2 ocupa exactamente el 100% del espacio efectivo bajo el menú
+          (`min-h-[var(--effective-vh)]`) con compensación óptica idéntica a PageMiniHero,
+          quedando solo y centrado bajo el menú al dispararse blanco + navbar, con el CV 1px abajo. */}
       <section
         ref={hero2SectionRef}
         aria-label="Continuación del manifiesto"
-        className="w-full pt-px pb-[clamp(6rem,26svh,22rem)]"
+        className="flex min-h-[var(--effective-vh)] w-full items-center pt-4 pb-8 sm:pb-10"
       >
-        <p
-          ref={hero2TextRef}
-          className="w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
-        >
+        <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
           El análisis sistemático, combinado con métodos de programación
           contemporáneos, permite diseñar flujos inteligibles, interfaces
           singulares y estructuras de datos coherentes, pensadas desde la

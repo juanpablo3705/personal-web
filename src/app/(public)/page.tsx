@@ -92,8 +92,8 @@ export default function InicioPage() {
     <div>
       <HomeHeroChoreography />
 
-      {/* Contenido de CV ubicado exactamente a la distancia rítmica M1 debajo de Hero 2 */}
-      <div className="space-y-16 pb-12">
+      {/* Contenido de CV ubicado justo 1px debajo del borde inferior de Hero 2 */}
+      <div className="space-y-16 pt-px pb-12">
         {/* Experiencia Laboral */}
         <section aria-labelledby="experiencia-titulo" className="space-y-6">
           <h2
