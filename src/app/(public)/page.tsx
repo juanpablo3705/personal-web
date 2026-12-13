@@ -75,7 +75,7 @@ const EDUCACION: EducacionItem[] = [
   {
     id: "edu-2",
     institucion: "Pontificia Universidad Católica de Valparaíso",
-    periodo: "2008 - 2011 (4to año, incompleto)",
+    periodo: "2008 - 2011",
     carrera: "Periodismo y Licenciatura en Comunicaciones",
   },
 ];
@@ -96,7 +96,7 @@ export default function InicioPage() {
           anclado limpiamente bajo el menú sticky en el segundo scroll y con scroll libre interior */}
       <div
         data-home-cv="true"
-        className="divide-y divide-current/15 pt-8 pb-12 sm:pt-10"
+        className="divide-y divide-current pt-8 pb-12 sm:pt-10"
       >
         {/* Experiencia Laboral */}
         <section
@@ -112,7 +112,7 @@ export default function InicioPage() {
             </h2>
           </div>
 
-          <div className="divide-y divide-current/15 md:col-span-8">
+          <div className="divide-y divide-current md:col-span-8">
             {EXPERIENCIA_LABORAL.map((item) => (
               <article
                 key={item.id}
@@ -132,14 +132,9 @@ export default function InicioPage() {
                   </p>
                 </div>
 
-                <ul className="mt-4 space-y-2 font-roman text-sm leading-relaxed sm:text-base">
+                <ul className="mt-4 space-y-2.5 font-roman text-sm leading-relaxed sm:text-base">
                   {item.puntos.map((punto) => (
-                    <li key={punto} className="flex items-start gap-2.5">
-                      <span className="shrink-0 select-none" aria-hidden="true">
-                        —
-                      </span>
-                      <span className="flex-1">{punto}</span>
-                    </li>
+                    <li key={punto}>{punto}</li>
                   ))}
                 </ul>
               </article>
@@ -161,7 +156,7 @@ export default function InicioPage() {
             </h2>
           </div>
 
-          <div className="divide-y divide-current/15 md:col-span-8">
+          <div className="divide-y divide-current md:col-span-8">
             {EDUCACION.map((item) => (
               <article
                 key={item.id}
@@ -182,17 +177,9 @@ export default function InicioPage() {
                 </div>
 
                 {item.puntos && item.puntos.length > 0 && (
-                  <ul className="mt-4 space-y-2 font-roman text-sm leading-relaxed sm:text-base">
+                  <ul className="mt-4 space-y-2.5 font-roman text-sm leading-relaxed sm:text-base">
                     {item.puntos.map((punto) => (
-                      <li key={punto} className="flex items-start gap-2.5">
-                        <span
-                          className="shrink-0 select-none"
-                          aria-hidden="true"
-                        >
-                          —
-                        </span>
-                        <span className="flex-1">{punto}</span>
-                      </li>
+                      <li key={punto}>{punto}</li>
                     ))}
                   </ul>
                 )}
@@ -215,14 +202,9 @@ export default function InicioPage() {
             </h2>
           </div>
 
-          <ul className="space-y-3 font-roman text-sm leading-relaxed sm:text-base md:col-span-8">
+          <ul className="space-y-3.5 font-roman text-sm leading-relaxed sm:text-base md:col-span-8">
             {OTRAS_HABILIDADES.map((habilidad) => (
-              <li key={habilidad} className="flex items-start gap-2.5">
-                <span className="shrink-0 select-none" aria-hidden="true">
-                  —
-                </span>
-                <span className="flex-1">{habilidad}</span>
-              </li>
+              <li key={habilidad}>{habilidad}</li>
             ))}
           </ul>
         </section>
