@@ -172,12 +172,6 @@ html.fonts-ready body {
   padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
 }
 
-/* Renderizado diferido para secciones confirmadas debajo del pliegue inicial */
-.deferred-section {
-  content-visibility: auto;
-  contain-intrinsic-size: auto none auto 480px;
-}
-
 /* Tipografía utilitaria */
 .font-roman {
   font-family: var(--font-avenir-roman) !important;

@@ -92,40 +92,49 @@ export default function InicioPage() {
     <div>
       <HomeHeroChoreography />
 
-      {/* Momento 3: CV anclado limpiamente bajo el menú sticky en el segundo scroll, con scroll libre interior */}
-      <div data-home-cv="true" className="space-y-16 pt-6 pb-12">
+      {/* Momento 3: CV en grilla editorial suiza 4/8 (hermana directa de /contacto),
+          anclado limpiamente bajo el menú sticky en el segundo scroll y con scroll libre interior */}
+      <div
+        data-home-cv="true"
+        className="divide-y divide-current/15 pt-8 pb-12 sm:pt-10"
+      >
         {/* Experiencia Laboral */}
-        <section aria-labelledby="experiencia-titulo" className="space-y-6">
-          <h2
-            id="experiencia-titulo"
-            className="border-b border-current pb-3 font-heavy text-sm sm:text-base"
-          >
-            Experiencia laboral
-          </h2>
+        <section
+          aria-labelledby="experiencia-titulo"
+          className="grid w-full grid-cols-1 items-start gap-y-8 pb-12 md:grid-cols-12 md:gap-x-12 md:pb-16 lg:gap-x-20"
+        >
+          <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
+            <h2
+              id="experiencia-titulo"
+              className="font-heavy text-sm sm:text-base"
+            >
+              Experiencia laboral
+            </h2>
+          </div>
 
-          <div className="space-y-8">
+          <div className="divide-y divide-current/15 md:col-span-8">
             {EXPERIENCIA_LABORAL.map((item) => (
-              <article key={item.id} className="flex w-full flex-col gap-2">
-                <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <article
+                key={item.id}
+                className="py-8 first:pt-0 last:pb-0"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 className="font-heavy text-sm sm:text-base">
                       {item.organizacion}
                     </h3>
-                    <span className="font-heavy text-sm sm:text-base">
+                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-70 sm:text-base">
                       {item.periodo}
                     </span>
                   </div>
-                  <p className="font-roman text-sm italic sm:text-base">
-                    {item.cargo}
-                  </p>
-                  <p className="font-roman text-sm italic sm:text-base">
-                    {item.ubicacion}
+                  <p className="font-roman text-sm italic opacity-80 sm:text-base">
+                    {item.cargo} · {item.ubicacion}
                   </p>
                 </div>
 
-                <ul className="space-y-0.5 font-roman text-sm sm:text-base">
+                <ul className="mt-4 space-y-2 font-roman text-sm leading-relaxed sm:text-base">
                   {item.puntos.map((punto) => (
-                    <li key={punto} className="flex items-start gap-2">
+                    <li key={punto} className="flex items-start gap-2.5">
                       <span className="shrink-0 select-none" aria-hidden="true">
                         —
                       </span>
@@ -141,36 +150,41 @@ export default function InicioPage() {
         {/* Educación */}
         <section
           aria-labelledby="educacion-titulo"
-          className="deferred-section space-y-6"
+          className="grid w-full grid-cols-1 items-start gap-y-8 py-12 md:grid-cols-12 md:gap-x-12 md:py-16 lg:gap-x-20"
         >
-          <h2
-            id="educacion-titulo"
-            className="border-b border-current pb-3 font-heavy text-sm sm:text-base"
-          >
-            Educación
-          </h2>
+          <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
+            <h2
+              id="educacion-titulo"
+              className="font-heavy text-sm sm:text-base"
+            >
+              Educación
+            </h2>
+          </div>
 
-          <div className="space-y-8">
+          <div className="divide-y divide-current/15 md:col-span-8">
             {EDUCACION.map((item) => (
-              <article key={item.id} className="flex w-full flex-col gap-2">
-                <div className="space-y-0.5">
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <article
+                key={item.id}
+                className="py-8 first:pt-0 last:pb-0"
+              >
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 className="font-heavy text-sm sm:text-base">
                       {item.institucion}
                     </h3>
-                    <span className="font-heavy text-sm sm:text-base">
+                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-70 sm:text-base">
                       {item.periodo}
                     </span>
                   </div>
-                  <p className="font-roman text-sm italic sm:text-base">
+                  <p className="font-roman text-sm italic opacity-80 sm:text-base">
                     {item.carrera}
                   </p>
                 </div>
 
                 {item.puntos && item.puntos.length > 0 && (
-                  <ul className="space-y-0.5 font-roman text-sm sm:text-base">
+                  <ul className="mt-4 space-y-2 font-roman text-sm leading-relaxed sm:text-base">
                     {item.puntos.map((punto) => (
-                      <li key={punto} className="flex items-start gap-2">
+                      <li key={punto} className="flex items-start gap-2.5">
                         <span
                           className="shrink-0 select-none"
                           aria-hidden="true"
@@ -190,18 +204,20 @@ export default function InicioPage() {
         {/* Otras Habilidades */}
         <section
           aria-labelledby="habilidades-titulo"
-          className="deferred-section space-y-6"
+          className="grid w-full grid-cols-1 items-start gap-y-8 py-12 md:grid-cols-12 md:gap-x-12 md:py-16 lg:gap-x-20"
         >
-          <h2
-            id="habilidades-titulo"
-            className="border-b border-current pb-3 font-heavy text-sm sm:text-base"
-          >
-            Otras habilidades
-          </h2>
+          <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
+            <h2
+              id="habilidades-titulo"
+              className="font-heavy text-sm sm:text-base"
+            >
+              Otras habilidades
+            </h2>
+          </div>
 
-          <ul className="space-y-0.5 font-roman text-sm sm:text-base">
+          <ul className="space-y-3 font-roman text-sm leading-relaxed sm:text-base md:col-span-8">
             {OTRAS_HABILIDADES.map((habilidad) => (
-              <li key={habilidad} className="flex items-start gap-2">
+              <li key={habilidad} className="flex items-start gap-2.5">
                 <span className="shrink-0 select-none" aria-hidden="true">
                   —
                 </span>
@@ -209,19 +225,20 @@ export default function InicioPage() {
               </li>
             ))}
           </ul>
-
-          <div className="pt-6">
-            <a
-              href={cvPublicUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              download="CV_JuanPabloOyanedel.pdf"
-              className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
-            >
-              Descargar CV en PDF &gt;
-            </a>
-          </div>
         </section>
+
+        {/* Descarga directa de CV alineada al mismo eje izquierdo que /contacto */}
+        <div className="pt-10 md:pt-12">
+          <a
+            href={cvPublicUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            download="CV_JuanPabloOyanedel.pdf"
+            className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+          >
+            Descargar CV en PDF &gt;
+          </a>
+        </div>
       </div>
     </div>
   );
