@@ -92,42 +92,39 @@ export default function InicioPage() {
     <div>
       <HomeHeroChoreography />
 
-      {/* Momento 3: CV en grilla editorial suiza 4/8 (hermana directa de /contacto),
-          anclado limpiamente bajo el menú sticky en el segundo scroll y con scroll libre interior */}
+      {/* Momento 3: CV en grilla editorial suiza 4/8 sin líneas divisoras —
+          jerarquía construida exclusivamente mediante peso tipográfico, tono y ritmo espacial */}
       <div
         data-home-cv="true"
-        className="divide-y divide-current pt-8 pb-12 sm:pt-10"
+        className="space-y-20 pt-8 pb-12 sm:pt-10 md:space-y-24"
       >
         {/* Experiencia Laboral */}
         <section
           aria-labelledby="experiencia-titulo"
-          className="grid w-full grid-cols-1 items-start gap-y-8 pb-12 md:grid-cols-12 md:gap-x-12 md:pb-16 lg:gap-x-20"
+          className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
         >
           <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
             <h2
               id="experiencia-titulo"
-              className="font-heavy text-sm sm:text-base"
+              className="font-roman text-sm opacity-60 sm:text-base"
             >
               Experiencia laboral
             </h2>
           </div>
 
-          <div className="divide-y divide-current md:col-span-8">
+          <div className="space-y-12 sm:space-y-14 md:col-span-8">
             {EXPERIENCIA_LABORAL.map((item) => (
-              <article
-                key={item.id}
-                className="py-8 first:pt-0 last:pb-0"
-              >
+              <article key={item.id}>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 className="font-heavy text-sm sm:text-base">
                       {item.organizacion}
                     </h3>
-                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-70 sm:text-base">
+                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-60 sm:text-base">
                       {item.periodo}
                     </span>
                   </div>
-                  <p className="font-roman text-sm italic opacity-80 sm:text-base">
+                  <p className="font-roman text-sm italic opacity-75 sm:text-base">
                     {item.cargo} · {item.ubicacion}
                   </p>
                 </div>
@@ -145,33 +142,30 @@ export default function InicioPage() {
         {/* Educación */}
         <section
           aria-labelledby="educacion-titulo"
-          className="grid w-full grid-cols-1 items-start gap-y-8 py-12 md:grid-cols-12 md:gap-x-12 md:py-16 lg:gap-x-20"
+          className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
         >
           <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
             <h2
               id="educacion-titulo"
-              className="font-heavy text-sm sm:text-base"
+              className="font-roman text-sm opacity-60 sm:text-base"
             >
               Educación
             </h2>
           </div>
 
-          <div className="divide-y divide-current md:col-span-8">
+          <div className="space-y-12 sm:space-y-14 md:col-span-8">
             {EDUCACION.map((item) => (
-              <article
-                key={item.id}
-                className="py-8 first:pt-0 last:pb-0"
-              >
+              <article key={item.id}>
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
                     <h3 className="font-heavy text-sm sm:text-base">
                       {item.institucion}
                     </h3>
-                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-70 sm:text-base">
+                    <span className="shrink-0 font-roman text-sm tabular-nums opacity-60 sm:text-base">
                       {item.periodo}
                     </span>
                   </div>
-                  <p className="font-roman text-sm italic opacity-80 sm:text-base">
+                  <p className="font-roman text-sm italic opacity-75 sm:text-base">
                     {item.carrera}
                   </p>
                 </div>
@@ -191,12 +185,12 @@ export default function InicioPage() {
         {/* Otras Habilidades */}
         <section
           aria-labelledby="habilidades-titulo"
-          className="grid w-full grid-cols-1 items-start gap-y-8 py-12 md:grid-cols-12 md:gap-x-12 md:py-16 lg:gap-x-20"
+          className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
         >
           <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
             <h2
               id="habilidades-titulo"
-              className="font-heavy text-sm sm:text-base"
+              className="font-roman text-sm opacity-60 sm:text-base"
             >
               Otras habilidades
             </h2>
@@ -210,7 +204,7 @@ export default function InicioPage() {
         </section>
 
         {/* Descarga directa de CV alineada al mismo eje izquierdo que /contacto */}
-        <div className="pt-10 md:pt-12">
+        <div className="pt-2">
           <a
             href={cvPublicUrl}
             target="_blank"
