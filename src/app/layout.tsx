@@ -5,8 +5,8 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Juan Pablo Oyanedel — Portafolio y Publicaciones",
-    template: "%s — Juan Pablo Oyanedel",
+    default: "Juan Pablo Oyanedel / Portafolio, perfil y publicaciones",
+    template: "%s / Juan Pablo Oyanedel",
   },
   description: "Portafolio de proyectos, blog y perfil profesional.",
 };
