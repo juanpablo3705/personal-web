@@ -2,33 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
-
-const STEP_ANIMATION_MS = 500;
-const STEP_SETTLE_PAUSE_MS = 350;
-const CV_TOP_TOLERANCE_PX = 4;
-const TOUCH_SWIPE_THRESHOLD_PX = 24;
-
-function getNavbarHeight(): number {
-  const header = document.querySelector<HTMLElement>(
-    'header[data-site-navbar="true"]'
-  );
-  return header ? Math.max(0, header.getBoundingClientRect().height) : 0;
-}
-
-function normalizeWheelDeltaY(event: WheelEvent): number {
-  if (event.deltaMode === 1) {
-    // Firefox (Linux/Windows) reporta deltaMode = DOM_DELTA_LINE (ej. 3 líneas)
-    return event.deltaY * 32;
-  }
-  if (event.deltaMode === 2) {
-    return event.deltaY * window.innerHeight;
-  }
-  return event.deltaY;
-}
-
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
-}
+import {
+  NATIVE_UP_INERTIA_WINDOW_MS,
+  STEP_ANIMATION_MS,
+  STEP_BOUNDARY_TOLERANCE_PX,
+  STEP_SETTLE_PAUSE_MS,
+  TOUCH_SWIPE_THRESHOLD_PX,
+  easeInOutCubic,
+  getNavbarHeight,
+  isEditableTarget,
+  normalizeWheelDeltaY,
+  prefersReducedMotion,
+} from "@/lib/scroll-choreography";
 
 export function HomeHeroChoreography() {
   const { isModalOpen, setHomeAtTop } = usePublicShell();
@@ -115,11 +100,12 @@ export function HomeHeroChoreography() {
       // desde dentro del CV y cruzó el tope del CV en un solo golpe de rueda, frenamos
       // la inercia exactamente en el tope del CV (Momento 3) con una pausa breve para
       // impedir que se cuele a Hero 2 o salte directo a Hero 1.
-      const hadRecentUpInput = performance.now() - lastNativeUpInputAt < 1100;
+      const hadRecentUpInput =
+        performance.now() - lastNativeUpInputAt < NATIVE_UP_INERTIA_WINDOW_MS;
       if (
         canUseStepChoreography &&
         hadRecentUpInput &&
-        prevScrollY > cvY + CV_TOP_TOLERANCE_PX &&
+        prevScrollY > cvY + STEP_BOUNDARY_TOLERANCE_PX &&
         scrollY < cvY
       ) {
         lockedUntil = performance.now() + 450;
@@ -158,11 +144,7 @@ export function HomeHeroChoreography() {
       // Sincroniza el color y el menú en el mismo frame exacto que inicia el movimiento
       setHomeAtTop(step === 0);
 
-      const prefersReducedMotion =
-        typeof window.matchMedia === "function" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-      const durationMs = prefersReducedMotion
+      const durationMs = prefersReducedMotion()
         ? 0
         : (options?.durationMs ?? STEP_ANIMATION_MS);
       const pauseMs = options?.pauseMs ?? STEP_SETTLE_PAUSE_MS;
@@ -250,13 +232,13 @@ export function HomeHeroChoreography() {
 
       // Zona 1B: franja intermedia entre Hero 2 y el tope del CV
       // (al subir desde aquí SIEMPRE aterriza en Hero 2, jamás salta directo a Hero 1)
-      if (scrollY < cvY - CV_TOP_TOLERANCE_PX) {
+      if (scrollY < cvY - STEP_BOUNDARY_TOLERANCE_PX) {
         goToStep(direction > 0 ? 2 : 1);
         return true;
       }
 
       // Zona 2: exactamente en el tope del CV
-      if (scrollY <= cvY + CV_TOP_TOLERANCE_PX) {
+      if (scrollY <= cvY + STEP_BOUNDARY_TOLERANCE_PX) {
         if (direction < 0) {
           goToStep(1);
           return true;
@@ -349,7 +331,7 @@ export function HomeHeroChoreography() {
         const metrics = getMetrics();
         if (
           metrics.canUseStepChoreography &&
-          metrics.scrollY < metrics.cvY - CV_TOP_TOLERANCE_PX
+          metrics.scrollY < metrics.cvY - STEP_BOUNDARY_TOLERANCE_PX
         ) {
           event.preventDefault();
         }
@@ -370,16 +352,12 @@ export function HomeHeroChoreography() {
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (isModalOpenRef.current || event.metaKey || event.ctrlKey || event.altKey) {
-        return;
-      }
-
-      const target = event.target as HTMLElement | null;
       if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
+        isModalOpenRef.current ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        isEditableTarget(event.target)
       ) {
         return;
       }

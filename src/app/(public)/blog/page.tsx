@@ -29,7 +29,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         Notas, ensayos y apuntes sobre programación, sistemas y diseño.
       </PageMiniHero>
 
-      <div className="space-y-10">
+      <div className="min-h-[calc(var(--effective-vh)-6.5rem)] space-y-10">
         <BlogCatalogSection posts={posts} />
 
         <Pagination
