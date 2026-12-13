@@ -3,13 +3,9 @@
 import { useEffect, useRef } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
 import { PageMiniHero } from "@/components/ui/PageMiniHero";
+import { getNavbarBottom } from "@/lib/scroll-choreography";
 
-/**
- * Opacidad de los tintes hyperpop sobre el blanco oficial del sitio (#fbfbf9).
- * Ajustable en un solo punto (0.5 = 50%).
- */
 const IDEAS_COLOR_OPACITY = 0.5;
-
 const PAPER_RGB: readonly [number, number, number] = [0xfb, 0xfb, 0xf9];
 
 type HueFamily = "pink" | "cyan" | "violet" | "green" | "warm";
@@ -19,24 +15,19 @@ type HyperpopColor = {
   hex: string;
 };
 
-/**
- * Pozo de colores hyperpop / iridiscentes extraídos de las referencias visuales,
- * agrupados por familia cromática para garantizar cambios bien diferenciados
- * entre hitos consecutivos del scroll.
- */
 const HYPERPOP_COLOR_POOL: readonly HyperpopColor[] = [
-  { family: "pink", hex: "#FF7AE5" }, // Orchid Magenta
-  { family: "pink", hex: "#FF8BC6" }, // Bubblegum Rose
-  { family: "pink", hex: "#FF92A8" }, // Electric Coral Pink
-  { family: "cyan", hex: "#7CE8F8" }, // Glacier Cyan
-  { family: "cyan", hex: "#8FC7FF" }, // Periwinkle Sky
-  { family: "cyan", hex: "#85ECD9" }, // Pearlescent Aqua
-  { family: "violet", hex: "#C299FF" }, // Digital Lilac
-  { family: "violet", hex: "#DC9EFF" }, // Prism Lavender
-  { family: "green", hex: "#B9F97C" }, // Acid Lime
-  { family: "green", hex: "#84F4C0" }, // Mint Soda
-  { family: "warm", hex: "#FFE268" }, // Sunlit Lemon
-  { family: "warm", hex: "#FFAE78" }, // Chrome Apricot
+  { family: "pink", hex: "#FF7AE5" },
+  { family: "pink", hex: "#FF8BC6" },
+  { family: "pink", hex: "#FF92A8" },
+  { family: "cyan", hex: "#7CE8F8" },
+  { family: "cyan", hex: "#8FC7FF" },
+  { family: "cyan", hex: "#85ECD9" },
+  { family: "violet", hex: "#C299FF" },
+  { family: "violet", hex: "#DC9EFF" },
+  { family: "green", hex: "#B9F97C" },
+  { family: "green", hex: "#84F4C0" },
+  { family: "warm", hex: "#FFE268" },
+  { family: "warm", hex: "#FFAE78" },
 ];
 
 const HUE_FAMILIES: readonly HueFamily[] = [
@@ -70,11 +61,6 @@ function shuffleArray<T>(items: readonly T[]): T[] {
   return result;
 }
 
-/**
- * Paleta de 3 colores (bloque Bandcamp + texto, bloque SoundCloud unificado + textos
- * y bloque Instagram + texto) fija durante toda la carga actual de la página ("sesión").
- * Se renueva aleatoriamente al recargar la página o al entrar otro visitante.
- */
 let sessionIdeasPalette: readonly [string, string, string] | null = null;
 
 function getSessionIdeasPalette(): readonly [string, string, string] {
@@ -104,9 +90,9 @@ export function IdeasChoreography() {
   useEffect(() => {
     const palette = getSessionIdeasPalette();
     const rawBlocks = [
-      bandcampBlockRef.current, // Bloque 1: Bandcamp + texto lateral
-      soundcloudBlockRef.current, // Bloque 2: Dos SoundCloud + textos laterales
-      instagramBlockRef.current, // Bloque 3: Instagram + texto superior
+      bandcampBlockRef.current,
+      soundcloudBlockRef.current,
+      instagramBlockRef.current,
     ];
 
     if (rawBlocks.some((node) => !node)) {
@@ -115,22 +101,10 @@ export function IdeasChoreography() {
 
     const blocks = rawBlocks as HTMLElement[];
 
-    const getNavBottom = () => {
-      const header = document.querySelector<HTMLElement>(
-        'header[data-site-navbar="true"]'
-      );
-      return header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-    };
-
     const measureCenters = () => {
-      const navBottom = getNavBottom();
+      const navBottom = getNavbarBottom();
       const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
-      // Bloque 1 (Bandcamp): al salir del hero (80% efectivo) hacia el primer bloque,
-      // dispara su color en cuanto el borde superior del Bloque 1 cruza el 65% efectivo,
-      // garantizando el cambio de color durante el primer scroll en cualquier monitor o móvil.
       const heroExitTriggerY = navBottom + effectiveHeight * 0.65;
-      // Bloques 2 y 3 (SoundCloud e Instagram): umbrales simétricos con 10% de anticipación
-      // al centro efectivo (50%): 60% efectivo al bajar, 40% efectivo al subir.
       const downTriggerY = navBottom + effectiveHeight * 0.6;
       const upTriggerY = navBottom + effectiveHeight * 0.4;
       const rects = blocks.map((el) => el.getBoundingClientRect());
@@ -145,22 +119,42 @@ export function IdeasChoreography() {
       };
     };
 
-    // Estado inicial: blanco oficial en scrollY=0; si el navegador restauró scroll a mitad
-    // de página, sincroniza de inmediato el bloque activo.
-    let currentStage = 0;
-    const initialScrollY = window.scrollY;
-    if (initialScrollY > 4) {
-      const { heroExitTriggerY, downTriggerY, centers, firstBlockTop } =
-        measureCenters();
-      if (firstBlockTop <= heroExitTriggerY) {
-        currentStage = 1;
+    const resolveStationaryStage = (
+      scrollY: number,
+      metrics: ReturnType<typeof measureCenters>,
+      fallbackStage: number
+    ): number => {
+      if (scrollY <= 4) {
+        return 0;
+      }
+
+      let stage = fallbackStage;
+      if (metrics.firstBlockTop <= metrics.heroExitTriggerY && stage < 1) {
+        stage = 1;
       }
       for (let i = 1; i < blocks.length; i++) {
-        if (centers[i] <= downTriggerY) {
-          currentStage = i + 1;
+        const candidate = i + 1;
+        if (metrics.centers[i] <= metrics.downTriggerY && candidate > stage) {
+          stage = candidate;
         }
       }
-    }
+      for (let i = blocks.length - 2; i >= 0; i--) {
+        const candidate = i + 1;
+        if (metrics.centers[i] >= metrics.upTriggerY && candidate < stage) {
+          stage = candidate;
+        }
+      }
+      if (stage <= 1 && metrics.firstBlockTop >= metrics.upTriggerY) {
+        stage = 0;
+      }
+      return stage;
+    };
+
+    const initialScrollY = window.scrollY;
+    let currentStage =
+      initialScrollY > 4
+        ? resolveStationaryStage(initialScrollY, measureCenters(), 0)
+        : 0;
     setCustomBg(currentStage === 0 ? null : palette[currentStage - 1]);
 
     let prevScrollY = initialScrollY;
@@ -174,26 +168,22 @@ export function IdeasChoreography() {
       const scrollingDown = scrollY > prevScrollY;
       const scrollingUp = scrollY < prevScrollY;
 
+      const metrics = measureCenters();
       const {
         heroExitTriggerY,
         downTriggerY,
         upTriggerY,
         centers,
         firstBlockTop,
-      } = measureCenters();
+      } = metrics;
       let nextStage = currentStage;
 
       if (isAtTop) {
         nextStage = 0;
       } else if (scrollingDown) {
-        // Bloque 1 (Bandcamp): dispara el primer color apenas se abandona el hero
-        // hacia el primer bloque (independiente del alto de pantalla o del iframe).
         if (firstBlockTop <= heroExitTriggerY && nextStage < 1) {
           nextStage = 1;
         }
-
-        // Bloques 2 y 3 (SoundCloud e Instagram): mantienen la regla de su centro vertical
-        // al cruzar el 60% efectivo (anticipando los 500ms hacia el 50%).
         for (let i = 1; i < blocks.length; i++) {
           const stage = i + 1;
           if (centers[i] <= downTriggerY && stage > nextStage) {
@@ -201,20 +191,18 @@ export function IdeasChoreography() {
           }
         }
       } else if (scrollingUp) {
-        // Al subir: al regresar por los bloques 2 y 1, cada cambio se gatilla al alcanzar
-        // el 40% efectivo desde arriba (simétrico al 60% al bajar).
         for (let i = blocks.length - 2; i >= 0; i--) {
           const stage = i + 1;
           if (centers[i] >= upTriggerY && stage < nextStage) {
             nextStage = stage;
           }
         }
-
-        // Al seguir subiendo desde el Bloque 1 hacia el hero blanco (80% efectivo),
-        // regresa al blanco oficial cuando el borde superior del Bloque 1 cruza el 40% efectivo.
         if (nextStage <= 1 && firstBlockTop >= upTriggerY) {
           nextStage = 0;
         }
+      } else {
+        // Recálculo estacionario cuando ocurre resize sin cambio de scrollY
+        nextStage = resolveStationaryStage(scrollY, metrics, currentStage);
       }
 
       prevScrollY = scrollY;
@@ -249,7 +237,6 @@ export function IdeasChoreography() {
       aria-labelledby="ideas-intro"
       className="w-full pb-[max(4rem,calc(var(--effective-vh)*0.5-15rem))] font-roman text-sm leading-relaxed sm:text-base"
     >
-      {/* Hero editorial del 80% efectivo de pantalla con frase oficial */}
       <PageMiniHero id="ideas-intro">
         Otras ideas lejanas al desarrollo de software, como por ejemplo,
       </PageMiniHero>
@@ -288,7 +275,6 @@ export function IdeasChoreography() {
           ref={soundcloudBlockRef}
           className="mt-36 space-y-28 sm:mt-48 sm:space-y-40"
         >
-          {/* SoundCloud #1: en móvil el texto antecede al reproductor; en desktop SoundCloud queda a la izquierda y texto a la derecha */}
           <section
             aria-label="Pista 7 en SoundCloud"
             className="grid grid-cols-1 items-center gap-y-12 md:grid-cols-12 md:gap-x-12 lg:gap-x-16"
@@ -334,7 +320,6 @@ export function IdeasChoreography() {
             </div>
           </section>
 
-          {/* SoundCloud #2: texto a la izquierda + SoundCloud a la derecha */}
           <section
             aria-label="Pista 11 en SoundCloud"
             className="grid grid-cols-1 items-center gap-y-12 md:grid-cols-12 md:gap-x-12 lg:gap-x-16"

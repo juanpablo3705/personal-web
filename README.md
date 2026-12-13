@@ -12,7 +12,7 @@ La arquitectura del sistema aprovecha el rendimiento nativo de Server Components
 
 ### Enlace de Producción:
 
-<a href="https://personal-web-gamma-six.vercel.app/" target="_blank" rel="noopener noreferrer">https<span>://</span>personal-web-gamma-six<span>.</span>vercel<span>.</span>app/ ↗</a>
+<a href="https://jpjp.cl" target="_blank" rel="noopener noreferrer">https<span>://</span>jpjp<span>.</span>cl ↗</a>
 
 ---
 
@@ -21,8 +21,7 @@ La arquitectura del sistema aprovecha el rendimiento nativo de Server Components
 * **Framework Web:** Next.js 16 (App Router, Server Components, Server Actions & Turbopack)
 * **Librería de Interfaz:** React 19
 * **Lenguaje:** TypeScript (modo estricto)
-* **Estilos y Maquetación:** Tailwind CSS v4 (CSS `@theme` y variables de interpolación nativas `@property`)
-* **Animaciones y Dinámica:** Motion (Framer Motion)
+* **Estilos y Transiciones:** Tailwind CSS v4 (CSS `@theme`, variables de interpolación nativas `@property` y `@starting-style`)
 * **Panel de Administración Privado (CMS):** Dashboard interno protegido con gestión de publicaciones, control de estados (Borrador/Publicado) y carga dinámica de CV
 * **Editor de Contenidos:** TipTap (WYSIWYG con HTML estructurado)
 * **Base de Datos, Auth & Storage:** Supabase (PostgreSQL, autenticación SSR por cookies y almacenamiento en buckets)

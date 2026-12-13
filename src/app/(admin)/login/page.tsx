@@ -14,7 +14,7 @@ export default async function LoginPage() {
         Acceso privado para administrar publicaciones y contenido del sitio.
       </PageMiniHero>
 
-      <div className="min-h-[calc(var(--effective-vh)-8rem)] max-w-[560px] space-y-8">
+      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] max-w-[560px] space-y-8">
         {activeEmail && (
           <div className="space-y-4 border border-current p-5 font-roman text-sm sm:text-base">
             <p>

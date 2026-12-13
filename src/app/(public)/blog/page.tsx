@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { BlogCatalogSection } from "@/components/ui/CatalogWithModal";
 import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { Pagination } from "@/components/ui/Pagination";
@@ -5,6 +6,12 @@ import {
   getPublishedPostsPaginated,
   parsePageParam,
 } from "@/components/ui/post-queries";
+
+export const metadata: Metadata = {
+  title: "Blog",
+  description:
+    "Notas, ensayos y apuntes sobre programación, sistemas y diseño.",
+};
 
 type BlogPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
@@ -29,7 +36,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
         Notas, ensayos y apuntes sobre programación, sistemas y diseño.
       </PageMiniHero>
 
-      <div className="min-h-[calc(var(--effective-vh)-8rem)] space-y-10">
+      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">
         <BlogCatalogSection posts={posts} />
 
         <Pagination

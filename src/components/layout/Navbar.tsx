@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { usePublicShell } from "./PublicShell";
@@ -22,10 +23,41 @@ function isCurrentRoute(pathname: string, href: string): boolean {
 export function Navbar() {
   const pathname = usePathname();
   const { pendingPathname, isInverted, isHomeDarkHero } = usePublicShell();
+  const headerRef = useRef<HTMLElement | null>(null);
   const activePathname = pendingPathname ?? pathname;
+
+  // Sincroniza --nav-height con el alto real del header por si el menú envuelve a 2 líneas
+  // en pantallas muy angostas o con escala tipográfica alta del sistema operativo.
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header || typeof ResizeObserver === "undefined") {
+      return;
+    }
+
+    const root = document.documentElement;
+    let lastHeight = 0;
+
+    const syncHeight = () => {
+      const measured = Math.round(header.getBoundingClientRect().height);
+      if (measured > 0 && measured !== lastHeight) {
+        lastHeight = measured;
+        root.style.setProperty("--nav-height", `${measured}px`);
+      }
+    };
+
+    syncHeight();
+    const observer = new ResizeObserver(syncHeight);
+    observer.observe(header);
+
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--nav-height");
+    };
+  }, []);
 
   return (
     <header
+      ref={headerRef}
       data-site-navbar="true"
       aria-hidden={isHomeDarkHero || undefined}
       inert={isHomeDarkHero || undefined}

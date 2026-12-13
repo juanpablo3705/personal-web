@@ -55,6 +55,7 @@
   --negro: #0e0e0e;
   --nav-height: 4.5rem;
   --effective-vh: calc(100svh - var(--nav-height));
+  --effective-dvh: calc(100dvh - var(--nav-height));
   --font-avenir-roman: "AvenirLT-Roman";
   --font-avenir-heavy: "Avenir LT 85 Heavy";
 }
@@ -157,6 +158,28 @@ html.fonts-ready body {
   --theme-fg: #0e0e0e;
   background-color: #fbfbf9;
   color: #0e0e0e;
+}
+
+/* Fundido universal de 500ms en el compositor GPU (vistas principales y ventana modal) */
+.fade-500 {
+  opacity: 1;
+  transition: opacity 500ms ease-in-out;
+}
+
+@starting-style {
+  .fade-500 {
+    opacity: 0;
+  }
+}
+
+.fade-500[data-fading="true"] {
+  opacity: 0;
+}
+
+/* Mientras una subpágina está estacionada en el Paso 0 del PageMiniHero (80% efectivo),
+   el 20% inferior actúa como asomo visual y no captura la rueda sobre iframes cross-origin */
+[data-at-hero-step="true"] iframe {
+  pointer-events: none;
 }
 
 /* Contención de scroll en modales sin mutar overflow del body (evita saltos de layout) */

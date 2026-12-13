@@ -58,6 +58,43 @@ function extractMediaPathsFromText(text: string | null | undefined): string[] {
   return Array.from(paths);
 }
 
+async function cleanupOrphanMediaPaths(
+  supabase: Awaited<ReturnType<typeof getAuthenticatedAdmin>>["supabase"],
+  candidatePaths: readonly string[]
+): Promise<void> {
+  if (candidatePaths.length === 0) {
+    return;
+  }
+
+  try {
+    const { data: allPosts } = await supabase
+      .from("posts")
+      .select("thumbnail_url, content");
+
+    const referencedUrls = (allPosts ?? [])
+      .map((p) => `${p.thumbnail_url ?? ""}\n${p.content ?? ""}`)
+      .join("\n");
+
+    const orphanPaths = candidatePaths.filter(
+      (path) => !referencedUrls.includes(`${MEDIA_PUBLIC_PREFIX}${path}`)
+    );
+
+    if (orphanPaths.length > 0) {
+      const { error: removeError } = await supabase.storage
+        .from("media")
+        .remove(orphanPaths);
+      if (removeError) {
+        console.error(
+          "[posts] No se pudieron limpiar archivos huérfanos en Storage:",
+          removeError
+        );
+      }
+    }
+  } catch (cleanupErr) {
+    console.error("[posts] Error al limpiar archivos huérfanos:", cleanupErr);
+  }
+}
+
 const postIdSchema = z.uuid("Identificador de publicación inválido.");
 const postStatusSchema = z.enum(["draft", "published"]);
 
@@ -251,11 +288,23 @@ export async function savePostAction(
   if (parsed.data.id) {
     const { data: previousPost } = await supabase
       .from("posts")
-      .select("slug")
+      .select("slug, thumbnail_url, content")
       .eq("id", parsed.data.id)
       .maybeSingle();
 
     previousSlug = previousPost?.slug ?? null;
+
+    const previousMediaPaths = new Set([
+      ...extractMediaPathsFromText(previousPost?.thumbnail_url),
+      ...extractMediaPathsFromText(previousPost?.content),
+    ]);
+    const nextMediaPaths = new Set([
+      ...extractMediaPathsFromText(rawThumbnailUrl),
+      ...extractMediaPathsFromText(safeContent),
+    ]);
+    const removedCandidatePaths = Array.from(previousMediaPaths).filter(
+      (path) => !nextMediaPaths.has(path)
+    );
 
     const { error: updateError } = await supabase
       .from("posts")
@@ -278,6 +327,8 @@ export async function savePostAction(
           "No se pudo actualizar la entrada en este momento. Inténtalo nuevamente.",
       };
     }
+
+    await cleanupOrphanMediaPaths(supabase, removedCandidatePaths);
   } else {
     const { error: insertError } = await supabase.from("posts").insert({
       type: parsed.data.type as PostType,
@@ -401,35 +452,7 @@ export async function deletePostAction(
   }
 
   // limpieza best-effort de imágenes huérfanas del bucket media
-  if (candidatePaths.length > 0) {
-    try {
-      const { data: otherPosts } = await supabase
-        .from("posts")
-        .select("thumbnail_url, content");
-
-      const referencedUrls = (otherPosts ?? [])
-        .map((p) => `${p.thumbnail_url ?? ""}\n${p.content ?? ""}`)
-        .join("\n");
-
-      const orphanPaths = candidatePaths.filter(
-        (path) => !referencedUrls.includes(`${MEDIA_PUBLIC_PREFIX}${path}`)
-      );
-
-      if (orphanPaths.length > 0) {
-        const { error: removeError } = await supabase.storage
-          .from("media")
-          .remove(orphanPaths);
-        if (removeError) {
-          console.error(
-            "[posts] No se pudieron limpiar archivos huérfanos en Storage:",
-            removeError
-          );
-        }
-      }
-    } catch (cleanupErr) {
-      console.error("[posts] Error al limpiar archivos huérfanos:", cleanupErr);
-    }
-  }
+  await cleanupOrphanMediaPaths(supabase, candidatePaths);
 
   revalidatePath("/blog");
   revalidatePath("/proyectos");

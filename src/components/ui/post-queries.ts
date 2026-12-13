@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { sanitizePostHtml } from "@/lib/sanitize-html";
 import { createClient } from "@/lib/supabase/server";
 import type { Post, PostType } from "@/lib/types/database";
@@ -112,61 +113,63 @@ export async function getPublishedPostsPaginated(
   };
 }
 
-export async function getPublishedPostWithNeighbors(
-  type: PostType,
-  rawSlug: string
-): Promise<PostWithNeighbors | null> {
-  let slug: string;
-  try {
-    slug = decodeURIComponent(rawSlug);
-  } catch {
-    return null;
-  }
-
-  const supabase = await createClient();
-
-  const [{ data: post, error }, { data: orderedList }] = await Promise.all([
-    supabase
-      .from("posts")
-      .select(PUBLIC_POST_COLUMNS)
-      .eq("type", type)
-      .eq("status", "published")
-      .eq("slug", slug)
-      .maybeSingle(),
-    supabase
-      .from("posts")
-      .select("slug, title")
-      .eq("type", type)
-      .eq("status", "published")
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .limit(NEIGHBOR_SCAN_LIMIT),
-  ]);
-
-  if (error || !post) {
-    return null;
-  }
-
-  let prevPost: AdjacentPostLink | null = null;
-  let nextPost: AdjacentPostLink | null = null;
-
-  if (orderedList && orderedList.length > 0) {
-    const currentIndex = orderedList.findIndex(
-      (item) => item.slug === post.slug
-    );
-
-    if (currentIndex > 0) {
-      nextPost = orderedList[currentIndex - 1] ?? null;
+export const getPublishedPostWithNeighbors = cache(
+  async (
+    type: PostType,
+    rawSlug: string
+  ): Promise<PostWithNeighbors | null> => {
+    let slug: string;
+    try {
+      slug = decodeURIComponent(rawSlug);
+    } catch {
+      return null;
     }
 
-    if (currentIndex >= 0 && currentIndex < orderedList.length - 1) {
-      prevPost = orderedList[currentIndex + 1] ?? null;
-    }
-  }
+    const supabase = await createClient();
 
-  return {
-    post: sanitizePostRecord(post as Post),
-    prevPost,
-    nextPost,
-  };
-}
+    const [{ data: post, error }, { data: orderedList }] = await Promise.all([
+      supabase
+        .from("posts")
+        .select(PUBLIC_POST_COLUMNS)
+        .eq("type", type)
+        .eq("status", "published")
+        .eq("slug", slug)
+        .maybeSingle(),
+      supabase
+        .from("posts")
+        .select("slug, title")
+        .eq("type", type)
+        .eq("status", "published")
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .limit(NEIGHBOR_SCAN_LIMIT),
+    ]);
+
+    if (error || !post) {
+      return null;
+    }
+
+    let prevPost: AdjacentPostLink | null = null;
+    let nextPost: AdjacentPostLink | null = null;
+
+    if (orderedList && orderedList.length > 0) {
+      const currentIndex = orderedList.findIndex(
+        (item) => item.slug === post.slug
+      );
+
+      if (currentIndex > 0) {
+        nextPost = orderedList[currentIndex - 1] ?? null;
+      }
+
+      if (currentIndex >= 0 && currentIndex < orderedList.length - 1) {
+        prevPost = orderedList[currentIndex + 1] ?? null;
+      }
+    }
+
+    return {
+      post: sanitizePostRecord(post as Post),
+      prevPost,
+      nextPost,
+    };
+  }
+);

@@ -3,11 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { motion } from "motion/react";
 import { usePublicShell } from "@/components/layout/PublicShell";
 import type { Post } from "@/lib/types/database";
 import { formatBlogDate } from "@/lib/utils";
-import type { AdjacentPostLink } from "./post-queries";
+import type { AdjacentPostLink } from "./post-neighbors";
 
 type PostModalProps = {
   post: Post;
@@ -111,8 +110,13 @@ export function PostModal({
     };
   }, [handleClose]);
 
+  // Al abrir o cambiar de entrada adyacente, volver arriba y enfocar el área de lectura
+  // para que las teclas ArrowDown / PageDown / Space funcionen de inmediato en PC.
   useEffect(() => {
-    contentScrollRef.current?.scrollTo({ top: 0 });
+    const scrollEl = contentScrollRef.current;
+    if (!scrollEl) return;
+    scrollEl.scrollTo({ top: 0 });
+    scrollEl.focus({ preventScroll: true });
   }, [post.slug]);
 
   if (typeof document === "undefined") {
@@ -131,13 +135,11 @@ export function PostModal({
         }
       }}
     >
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: isFading ? 0 : 1 }}
-        transition={{ duration: 0.5, ease: "easeInOut" }}
-        className="public-scope theme-normal-box flex max-h-[88dvh] w-full max-w-4xl flex-col bg-[var(--blanco)] text-[var(--negro)]"
+      <div
+        data-fading={isFading ? "true" : undefined}
+        className="fade-500 public-scope theme-normal-box flex max-h-[88dvh] w-full max-w-4xl flex-col bg-[var(--blanco)] text-[var(--negro)]"
       >
-        {/* Espacio en blanco exclusivo superior con hipervínculo "X" (sin etiqueta "blog"/"proyecto" ni bordes) */}
+        {/* Espacio en blanco exclusivo superior con hipervínculo "X" */}
         <header className="flex shrink-0 items-center justify-end bg-[var(--blanco)] px-6 py-4 sm:px-10">
           <button
             type="button"
@@ -152,7 +154,8 @@ export function PostModal({
         {/* Área central de lectura */}
         <div
           ref={contentScrollRef}
-          className="modal-scroll-contain flex-1 overflow-y-auto px-6 py-4 sm:px-10 sm:py-6"
+          tabIndex={-1}
+          className="modal-scroll-contain flex-1 overflow-y-auto px-6 py-4 focus:outline-none sm:px-10 sm:py-6"
         >
           <article className="space-y-6">
             <header className="space-y-2">
@@ -186,7 +189,7 @@ export function PostModal({
           </article>
         </div>
 
-        {/* Espacio en blanco exclusivo inferior con hipervínculos "Anterior >" y "Siguiente >" (sin cajas ni bordes) */}
+        {/* Espacio en blanco exclusivo inferior con hipervínculos "< Anterior" y "Siguiente >" */}
         <footer className="flex shrink-0 items-center justify-between gap-4 bg-[var(--blanco)] px-6 py-4 sm:px-10">
           <div>
             {prevPost && (
@@ -214,7 +217,7 @@ export function PostModal({
             )}
           </div>
         </footer>
-      </motion.div>
+      </div>
     </div>,
     document.body
   );

@@ -31,7 +31,7 @@ export default async function DashboardPage() {
         Panel privado para gestionar entradas, proyectos y currículum.
       </PageMiniHero>
 
-      <div className="min-h-[calc(var(--effective-vh)-8rem)] space-y-10">
+      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">
         {/* Bloque superior: estado de sesión, navegación, creación y actualización de CV */}
         <section
           aria-label="Acciones principales"

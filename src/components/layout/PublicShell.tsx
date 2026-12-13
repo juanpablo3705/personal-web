@@ -1,16 +1,18 @@
 "use client";
 
 import {
+  Suspense,
   createContext,
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
 } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { motion } from "motion/react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { PAGE_SCROLL_TOP_EVENT } from "@/lib/scroll-choreography";
 import { Navbar } from "./Navbar";
 
 type PublicShellContextValue = {
@@ -37,6 +39,42 @@ export function usePublicShell() {
   return useContext(PublicShellContext);
 }
 
+function normalizeInternalUrl(rawHref: string): {
+  pathname: string;
+  fullUrl: string;
+} {
+  const withoutHash = rawHref.split("#")[0] ?? rawHref;
+  const [rawPath = "/", rawQuery = ""] = withoutHash.split("?");
+  const pathname = rawPath || "/";
+  const cleanQuery = rawQuery.trim();
+  return {
+    pathname,
+    fullUrl: cleanQuery ? `${pathname}?${cleanQuery}` : pathname,
+  };
+}
+
+/**
+ * Observador hoja envuelto en su propio <Suspense> (sin envolver {children})
+ * para detectar también cambios de query string (?page=2 en catálogos) sin impedir
+ * el prerenderizado estático de /, /ideas y /contacto.
+ */
+function RouteCommitObserver({
+  onRouteCommit,
+}: {
+  onRouteCommit: (routeKey: string, pathname: string) => void;
+}) {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const query = searchParams.toString();
+  const routeKey = query ? `${pathname}?${query}` : pathname;
+
+  useEffect(() => {
+    onRouteCommit(routeKey, pathname);
+  }, [onRouteCommit, pathname, routeKey]);
+
+  return null;
+}
+
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -49,44 +87,77 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const [pendingPathname, setPendingPathname] = useState<string | null>(null);
 
   const navTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const commitRafRef = useRef<number | null>(null);
   const shouldScrollTopRef = useRef(false);
 
   const isHomePage = pathname === "/";
   const isIdeasPage = pathname === "/ideas";
 
-  // Cuando la nueva ruta ya se montó, iniciar en el siguiente frame el difuminado de entrada (sin flicker de la vista anterior)
-  useEffect(() => {
-    if (navTimeoutRef.current) {
-      clearTimeout(navTimeoutRef.current);
-      navTimeoutRef.current = null;
-    }
+  const handleRouteCommit = useCallback(
+    (_routeKey: string, committedPathname: string) => {
+      if (navTimeoutRef.current) {
+        clearTimeout(navTimeoutRef.current);
+        navTimeoutRef.current = null;
+      }
 
-    const resetScrollToTop = shouldScrollTopRef.current;
-    shouldScrollTopRef.current = false;
+      if (commitRafRef.current !== null) {
+        window.cancelAnimationFrame(commitRafRef.current);
+        commitRafRef.current = null;
+      }
 
-    if (resetScrollToTop) {
-      window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-    }
+      const resetScrollToTop = shouldScrollTopRef.current;
+      shouldScrollTopRef.current = false;
 
-    const frameId = window.requestAnimationFrame(() => {
       if (resetScrollToTop) {
         window.scrollTo({ top: 0, left: 0, behavior: "instant" });
       }
-      setModalOpen(false);
-      setIsFadingOut(false);
-      setForcingWhiteBg(false);
-      setPendingPathname(null);
-      if (pathname !== "/ideas") {
-        setCustomBg(null);
+
+      if (committedPathname === "/") {
+        const atTop = resetScrollToTop
+          ? true
+          : window.scrollY <= window.innerHeight * 0.5;
+        setIsHomeAtTop(atTop);
       }
-    });
 
+      commitRafRef.current = window.requestAnimationFrame(() => {
+        commitRafRef.current = null;
+        if (resetScrollToTop) {
+          window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        }
+        setModalOpen(false);
+        setIsFadingOut(false);
+        setForcingWhiteBg(false);
+        setPendingPathname(null);
+        if (committedPathname !== "/ideas") {
+          setCustomBg(null);
+        }
+      });
+    },
+    []
+  );
+
+  // Respaldo para cambios de pathname incluso antes de que resuelva el observador de query
+  useEffect(() => {
+    const query =
+      typeof window !== "undefined"
+        ? window.location.search.replace(/^\?/, "")
+        : "";
+    const key = query ? `${pathname}?${query}` : pathname;
+    handleRouteCommit(key, pathname);
+  }, [handleRouteCommit, pathname]);
+
+  useEffect(() => {
     return () => {
-      window.cancelAnimationFrame(frameId);
+      if (navTimeoutRef.current) {
+        clearTimeout(navTimeoutRef.current);
+      }
+      if (commitRafRef.current !== null) {
+        window.cancelAnimationFrame(commitRafRef.current);
+      }
     };
-  }, [pathname]);
+  }, []);
 
-  // Interceptación de hipervínculos de cambio de sección
+  // Interceptación de hipervínculos de cambio de sección y paginación
   const handleDocumentClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
       if (
@@ -116,9 +187,19 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         return;
       }
 
-      const targetPathOnly = href.split("?")[0] ?? href;
+      const { pathname: targetPathOnly, fullUrl: targetFullUrl } =
+        normalizeInternalUrl(href);
+      const currentSearch =
+        typeof window !== "undefined"
+          ? window.location.search.replace(/^\?/, "").trim()
+          : "";
+      const currentFullUrl = currentSearch
+        ? `${pathname}?${currentSearch}`
+        : pathname;
 
-      if (targetPathOnly === pathname) {
+      // Clic en la misma URL exacta actual (ej. opción activa del menú superior):
+      // regresar suavemente al hero inicial en 500ms ease-in-out en todo el sitio.
+      if (targetFullUrl === currentFullUrl) {
         if (navTimeoutRef.current) {
           clearTimeout(navTimeoutRef.current);
           navTimeoutRef.current = null;
@@ -126,9 +207,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
           setForcingWhiteBg(false);
           setPendingPathname(null);
         }
-        if (href === "/" && typeof window !== "undefined") {
-          event.preventDefault();
-          window.dispatchEvent(new CustomEvent("home:scroll-top"));
+        event.preventDefault();
+        if (typeof window !== "undefined" && window.scrollY > 2) {
+          window.dispatchEvent(new CustomEvent(PAGE_SCROLL_TOP_EVENT));
         }
         return;
       }
@@ -142,7 +223,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       setIsFadingOut(true);
       setPendingPathname(targetPathOnly);
       setCustomBg(null);
-      if (href !== "/") {
+      if (targetPathOnly !== "/") {
         setForcingWhiteBg(true);
       } else {
         setIsHomeAtTop(true);
@@ -172,8 +253,6 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const activeCustomBg =
     !isInverted && !forcingWhiteBg && isIdeasPage ? customBg : null;
 
-  // Sincroniza el lienzo raíz (franja reservada de la barra de scroll y zonas seguras)
-  // usando el mismo reloj @property --theme-bg de 500ms ease-in-out
   useEffect(() => {
     const root = document.documentElement;
     if (isInverted) {
@@ -210,18 +289,24 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
     ? ({ "--theme-bg": activeCustomBg } as CSSProperties)
     : undefined;
 
+  const contextValue = useMemo<PublicShellContextValue>(
+    () => ({
+      isModalOpen,
+      setModalOpen,
+      setCustomBg,
+      setHomeAtTop: setIsHomeAtTop,
+      pendingPathname,
+      isInverted,
+      isHomeDarkHero,
+    }),
+    [isHomeDarkHero, isInverted, isModalOpen, pendingPathname]
+  );
+
   return (
-    <PublicShellContext.Provider
-      value={{
-        isModalOpen,
-        setModalOpen,
-        setCustomBg,
-        setHomeAtTop: setIsHomeAtTop,
-        pendingPathname,
-        isInverted,
-        isHomeDarkHero,
-      }}
-    >
+    <PublicShellContext.Provider value={contextValue}>
+      <Suspense fallback={null}>
+        <RouteCommitObserver onRouteCommit={handleRouteCommit} />
+      </Suspense>
       <div
         inert={isModalOpen || undefined}
         onClickCapture={handleDocumentClick}
@@ -230,14 +315,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       >
         <Navbar />
 
-        <motion.main
-          initial={{ opacity: 0 }}
-          animate={{ opacity: isFadingOut ? 0 : 1 }}
-          transition={{ duration: 0.5, ease: "easeInOut" }}
-          className="mx-auto w-full max-w-5xl flex-1 px-6 pb-20 sm:px-10 md:px-12"
+        <main
+          data-fading={isFadingOut ? "true" : undefined}
+          className="fade-500 mx-auto w-full max-w-5xl flex-1 px-6 pb-20 sm:px-10 md:px-12"
         >
           {children}
-        </motion.main>
+        </main>
       </div>
     </PublicShellContext.Provider>
   );

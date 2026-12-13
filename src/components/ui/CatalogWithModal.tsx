@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePublicShell } from "@/components/layout/PublicShell";
 import type { Post } from "@/lib/types/database";
 import { formatBlogDate } from "@/lib/utils";
@@ -40,6 +40,7 @@ function useCatalogModal(posts: Post[]) {
   const { setModalOpen } = usePublicShell();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     return () => {
@@ -60,16 +61,34 @@ function useCatalogModal(posts: Post[]) {
     };
   }, [pendingSlug]);
 
-  const openModal = (slug: string) => {
-    setModalOpen(true);
-    setPendingSlug(slug);
-  };
+  const openModal = useCallback(
+    (slug: string) => {
+      if (
+        typeof document !== "undefined" &&
+        document.activeElement instanceof HTMLElement
+      ) {
+        lastTriggerRef.current = document.activeElement;
+      }
+      setModalOpen(true);
+      setPendingSlug(slug);
+    },
+    [setModalOpen]
+  );
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setModalOpen(false);
     setPendingSlug(null);
     setActiveSlug(null);
-  };
+    const trigger = lastTriggerRef.current;
+    lastTriggerRef.current = null;
+    if (trigger && typeof window !== "undefined") {
+      window.requestAnimationFrame(() => {
+        if (trigger.isConnected) {
+          trigger.focus({ preventScroll: true });
+        }
+      });
+    }
+  }, [setModalOpen]);
 
   const { post: modalPost, prevPost, nextPost } = activeSlug
     ? findPostAndNeighbors(posts, activeSlug)
