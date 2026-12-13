@@ -166,7 +166,7 @@ export function PageMiniHero({
       <h1
         ref={headingRef}
         id={id}
-        className="hero-text-trim max-w-4xl text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
+        className="hero-text-trim max-w-2xl text-pretty font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
       >
         {children}
       </h1>
