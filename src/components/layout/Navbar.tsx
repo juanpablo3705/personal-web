@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { usePublicShell } from "./PublicShell";
 
 const NAV_LINKS = [
-  { href: "/", label: "Inicio" },
+  { href: "/", label: "Perfil" },
   { href: "/proyectos", label: "Proyectos" },
   { href: "/blog", label: "Blog" },
   { href: "/ideas", label: "Ideas" },

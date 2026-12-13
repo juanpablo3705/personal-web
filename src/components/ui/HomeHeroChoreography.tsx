@@ -40,7 +40,7 @@ export function HomeHeroChoreography() {
     isModalOpenRef.current = isModalOpen;
   }, [isModalOpen]);
 
-  // Coreografía controlada de 3 momentos en Inicio:
+  // Coreografía controlada de 3 momentos en Perfil (/):
   // - Momento 0 (Hero 1, scrollY = 0): negro, menú oculto, nombre/carrera arriba y Párrafo 1 centrado en 100svh.
   // - Momento 1 (Hero 2, scrollY = hero2Y): blanco + menú visible, Párrafo 2 solo y centrado ópticamente bajo el menú.
   // - Momento 2 (CV, scrollY = cvY): Experiencia laboral bajo el menú sticky; tras la breve pausa de asentamiento,

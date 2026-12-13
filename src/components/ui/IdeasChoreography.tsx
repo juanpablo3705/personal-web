@@ -227,7 +227,7 @@ export function IdeasChoreography() {
     >
       {/* Hero editorial del 80% efectivo de pantalla con frase oficial */}
       <PageMiniHero id="ideas-intro">
-        otras ideas lejanas al desarrollo de software, como por ejemplo,
+        Otras ideas lejanas al desarrollo de software, como por ejemplo,
       </PageMiniHero>
 
       <div className="w-full">
@@ -249,7 +249,7 @@ export function IdeasChoreography() {
 
           <div className="mx-auto w-full max-w-[350px] md:mx-0 md:justify-self-end">
             <iframe
-              title="malas decisiones de juan pablo díaz en Bandcamp"
+              title="Malas decisiones de Juan Pablo Díaz en Bandcamp"
               src="https://bandcamp.com/EmbeddedPlayer/album=75179538/size=large/bgcol=ffffff/linkcol=333333/transparent=true/"
               width={350}
               height={687}
@@ -271,7 +271,7 @@ export function IdeasChoreography() {
           >
             <p className="space-y-8 sm:space-y-10 md:order-2 md:col-span-6">
               <span className="block pr-[4ch] text-right md:pr-[6ch]">
-                música de fondo
+                Música de fondo
               </span>
               <span className="block pl-2 sm:pl-6">
                 para momentos muy específicos
@@ -280,7 +280,7 @@ export function IdeasChoreography() {
 
             <div className="min-w-0 md:order-1 md:col-span-6">
               <iframe
-                title="7 de juan pablo díaz en SoundCloud"
+                title="7 de Juan Pablo Díaz en SoundCloud"
                 src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2324696579&color=%232c3433&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
                 height={166}
                 loading="lazy"
@@ -295,7 +295,7 @@ export function IdeasChoreography() {
                   rel="noopener noreferrer"
                   className="hyper-link font-roman"
                 >
-                  juan pablo díaz
+                  Juan Pablo Díaz
                 </a>
                 <span aria-hidden="true">·</span>
                 <a
@@ -326,7 +326,7 @@ export function IdeasChoreography() {
 
             <div className="min-w-0 md:col-span-6">
               <iframe
-                title="11 de juan pablo díaz en SoundCloud"
+                title="11 de Juan Pablo Díaz en SoundCloud"
                 src="https://w.soundcloud.com/player/?url=https%3A//api.soundcloud.com/tracks/soundcloud%253Atracks%253A2324702429&color=%232c3433&auto_play=false&hide_related=false&show_comments=true&show_user=true&show_reposts=false&show_teaser=true"
                 height={166}
                 loading="lazy"
@@ -341,7 +341,7 @@ export function IdeasChoreography() {
                   rel="noopener noreferrer"
                   className="hyper-link font-roman"
                 >
-                  juan pablo díaz
+                  Juan Pablo Díaz
                 </a>
                 <span aria-hidden="true">·</span>
                 <a
@@ -364,7 +364,7 @@ export function IdeasChoreography() {
           className="mt-36 flex flex-col items-center space-y-14 sm:mt-48 sm:space-y-20"
         >
           <p className="text-center">
-            tambien colecciono fotos de perros atrapados en la segunda
+            También colecciono fotos de perros atrapados en la segunda
             dimensión...
           </p>
 

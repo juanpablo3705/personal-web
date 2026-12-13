@@ -85,7 +85,7 @@ const OTRAS_HABILIDADES = [
   "Excelente comunicación efectiva y empatía para la atención de usuarios y el trabajo colaborativo, con sólida capacidad de resolución de problemas, manejo de objeciones y capacidad de autogestión en entornos de alta exigencia con ritmo dinámico.",
 ] as const;
 
-export default function InicioPage() {
+export default function PerfilPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
