@@ -4,7 +4,6 @@ import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { getCvPublicUrl } from "@/lib/cv";
 
 export const metadata: Metadata = {
-  title: "Contacto",
   description:
     "Formulario de contacto y enlaces directos para proyectos y colaboraciones.",
 };

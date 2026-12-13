@@ -13,10 +13,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const result = await getPublishedPostWithNeighbors("blog", slug);
   if (!result) {
-    return { title: "Publicación no encontrada" };
+    return {};
   }
   return {
-    title: result.post.title,
     description: result.post.summary ?? undefined,
   };
 }

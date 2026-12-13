@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/post-queries";
 
 export const metadata: Metadata = {
-  title: "Blog",
   description:
     "Notas, ensayos y apuntes sobre programación, sistemas y diseño.",
 };

@@ -14,10 +14,9 @@ export async function generateMetadata({
   const { slug } = await params;
   const result = await getPublishedPostWithNeighbors("project", slug);
   if (!result) {
-    return { title: "Proyecto no encontrado" };
+    return {};
   }
   return {
-    title: result.post.title,
     description: result.post.summary ?? undefined,
   };
 }

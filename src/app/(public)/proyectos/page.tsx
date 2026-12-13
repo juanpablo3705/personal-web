@@ -9,7 +9,6 @@ import {
 } from "@/components/ui/post-queries";
 
 export const metadata: Metadata = {
-  title: "Proyectos",
   description:
     "Selección de proyectos de software, arquitectura e interfaces digitales.",
 };
