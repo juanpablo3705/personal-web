@@ -4,7 +4,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Juan Pablo Oyanedel / Catálogo y registros",
+  title: "Juan Pablo Oyanedel / Proyectos, Blog, Ideas y Contacto",
   description: "Portafolio de proyectos, blog y perfil profesional.",
 };
 
