@@ -75,7 +75,7 @@ const EDUCACION: EducacionItem[] = [
   {
     id: "edu-2",
     institucion: "Pontificia Universidad Católica de Valparaíso",
-    periodo: "2008 - 2011",
+    periodo: "2008 - 2012",
     carrera: "Periodismo y Licenciatura en Comunicaciones",
   },
 ];
