@@ -128,7 +128,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         }
         if (href === "/" && typeof window !== "undefined") {
           event.preventDefault();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          window.dispatchEvent(new CustomEvent("home:scroll-top"));
         }
         return;
       }

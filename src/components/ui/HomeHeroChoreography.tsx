@@ -62,6 +62,8 @@ export function HomeHeroChoreography() {
     let touchStartY: number | null = null;
     let touchStartX: number | null = null;
     let touchHandled = false;
+    let prevScrollY = window.scrollY;
+    let lastNativeUpInputAt = 0;
 
     const getMetrics = () => {
       const navHeight = getNavbarHeight();
@@ -100,7 +102,35 @@ export function HomeHeroChoreography() {
         return;
       }
 
-      const { navHeight, effectiveHeight, scrollY, hero2Rect } = getMetrics();
+      const {
+        navHeight,
+        effectiveHeight,
+        scrollY,
+        hero2Rect,
+        cvY,
+        canUseStepChoreography,
+      } = getMetrics();
+
+      // Si el usuario venía subiendo con inercia nativa (ej. smooth-scroll de Firefox)
+      // desde dentro del CV y cruzó el tope del CV en un solo golpe de rueda, frenamos
+      // la inercia exactamente en el tope del CV (Momento 3) con una pausa breve para
+      // impedir que se cuele a Hero 2 o salte directo a Hero 1.
+      const hadRecentUpInput = performance.now() - lastNativeUpInputAt < 1100;
+      if (
+        canUseStepChoreography &&
+        hadRecentUpInput &&
+        prevScrollY > cvY + CV_TOP_TOLERANCE_PX &&
+        scrollY < cvY
+      ) {
+        lockedUntil = performance.now() + 450;
+        prevScrollY = cvY;
+        window.scrollTo({ top: cvY, left: 0, behavior: "instant" });
+        setHomeAtTop(false);
+        return;
+      }
+
+      prevScrollY = scrollY;
+
       if (scrollY <= 2) {
         setHomeAtTop(true);
         return;
@@ -147,6 +177,7 @@ export function HomeHeroChoreography() {
 
       if (durationMs === 0 || Math.abs(targetY - startY) < 1) {
         isAnimating = false;
+        prevScrollY = targetY;
         window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
         return;
       }
@@ -162,6 +193,7 @@ export function HomeHeroChoreography() {
         const eased = easeInOutCubic(progress);
         const currentY = startY + (targetY - startY) * eased;
 
+        prevScrollY = currentY;
         window.scrollTo({ top: currentY, left: 0, behavior: "instant" });
 
         if (progress < 1) {
@@ -169,6 +201,7 @@ export function HomeHeroChoreography() {
         } else {
           animFrameId = null;
           isAnimating = false;
+          prevScrollY = targetY;
           window.scrollTo({ top: targetY, left: 0, behavior: "instant" });
         }
       };
@@ -209,9 +242,16 @@ export function HomeHeroChoreography() {
         return false;
       }
 
-      // Zona 1: Hero 2
-      if (scrollY < cvY - CV_TOP_TOLERANCE_PX) {
+      // Zona 1A: asentado en Hero 2 (o arriba de Hero 2 hacia Hero 1)
+      if (scrollY <= hero2Y + 40) {
         goToStep(direction > 0 ? 2 : 0);
+        return true;
+      }
+
+      // Zona 1B: franja intermedia entre Hero 2 y el tope del CV
+      // (al subir desde aquí SIEMPRE aterriza en Hero 2, jamás salta directo a Hero 1)
+      if (scrollY < cvY - CV_TOP_TOLERANCE_PX) {
+        goToStep(direction > 0 ? 2 : 1);
         return true;
       }
 
@@ -227,13 +267,13 @@ export function HomeHeroChoreography() {
 
       // Zona 3: dentro del CV (debajo del tope)
       if (direction < 0) {
-        // Si un scroll hacia arriba dentro del CV está a punto de sobrepasar el tope del CV,
-        // frena limpiamente en el tope del CV (Momento 3) con una breve pausa en lugar de
-        // asomar Hero 2 o saltar directo sin querer.
+        lastNativeUpInputAt = performance.now();
+        // Si un scroll hacia arriba dentro del CV está cerca del tope del CV,
+        // frena limpiamente en el tope del CV (Momento 3) con pausa anti-overshoot.
         const distanceToCvTop = scrollY - cvY;
-        const approachBuffer = Math.max(140, magnitudePx * 1.15);
+        const approachBuffer = Math.max(180, magnitudePx * 1.5);
         if (distanceToCvTop <= approachBuffer) {
-          goToStep(2, { durationMs: 240, pauseMs: 320 });
+          goToStep(2, { durationMs: 240, pauseMs: 420 });
           return true;
         }
       }
@@ -372,6 +412,12 @@ export function HomeHeroChoreography() {
       }
     };
 
+    const handleScrollTopRequest = () => {
+      if (!active) return;
+      lastNativeUpInputAt = 0;
+      goToStep(0);
+    };
+
     syncThemeFromScroll();
     document.fonts?.ready.then(scheduleThemeSync).catch(() => {});
 
@@ -382,6 +428,7 @@ export function HomeHeroChoreography() {
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("scroll", scheduleThemeSync, { passive: true });
     window.addEventListener("resize", scheduleThemeSync, { passive: true });
+    window.addEventListener("home:scroll-top", handleScrollTopRequest);
 
     return () => {
       active = false;
@@ -392,6 +439,7 @@ export function HomeHeroChoreography() {
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("scroll", scheduleThemeSync);
       window.removeEventListener("resize", scheduleThemeSync);
+      window.removeEventListener("home:scroll-top", handleScrollTopRequest);
       if (animFrameId !== null) {
         window.cancelAnimationFrame(animFrameId);
       }
