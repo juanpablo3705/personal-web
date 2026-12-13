@@ -25,12 +25,15 @@ export default function ContactoPage() {
   const cvPublicUrl = getCvPublicUrl();
 
   return (
-    <section aria-labelledby="contacto-hero" className="pb-12">
-      <PageMiniHero id="contacto-hero">
+    <section aria-labelledby="contacto-hero" className="-mb-20 pb-20">
+      <PageMiniHero id="contacto-hero" centerContentWhenFits>
         Espacio abierto para conversaciones, proyectos y colaboraciones.
       </PageMiniHero>
 
-      <div className="grid min-h-[calc(var(--effective-vh)-9.5rem)] w-full grid-cols-1 content-start items-start gap-y-14 md:grid-cols-12 md:gap-x-12 lg:gap-x-20">
+      <div
+        data-mini-hero-content="true"
+        className="grid w-full grid-cols-1 content-start items-start gap-y-14 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
+      >
         {/* Columna izquierda: enlaces directos */}
         <nav
           aria-label="Enlaces directos de contacto"

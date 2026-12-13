@@ -19,6 +19,14 @@ import {
 type PageMiniHeroProps = {
   id?: string;
   children: ReactNode;
+  /**
+   * Cuando está activo (ej. en /contacto), si todo el bloque de contenido
+   * (`[data-mini-hero-content="true"]`) cabe dentro del espacio efectivo bajo el menú,
+   * el primer scroll lo centra ópticamente en la pantalla y ajusta el padding inferior
+   * para que no exista scroll sobrante; si no cabe (pantallas bajas o móvil), degrada
+   * automáticamente al anclaje estándar con 24px de margen y scroll libre interior.
+   */
+  centerContentWhenFits?: boolean;
 };
 
 /**
@@ -28,19 +36,33 @@ type PageMiniHeroProps = {
 const CONTENT_TOP_BREATHING_PX = 24;
 
 /**
+ * Compensación óptica (~12px, mitad de los ~24px de padding inferior interno bajo
+ * el texto del menú sticky de 72px) para centrar visualmente un bloque estático
+ * entre las palabras del menú y el borde inferior de la pantalla.
+ */
+const OPTICAL_NAV_COMPENSATION_PX = 12;
+const FALLBACK_BOTTOM_PADDING_PX = 80;
+
+/**
  * Hero editorial reservado al 80% del espacio efectivo de pantalla bajo el menú persistente
  * (`calc(var(--effective-vh) * 0.8)` = `calc((100svh - 4.5rem) * 0.8)`), con una línea/frase
  * centrada ópticamente en ambos ejes y el 20% inferior mostrando el inicio del contenido.
  *
  * Incluye la coreografía paso a paso (500ms ease-in-out + pausa anti-overshoot de 350ms):
  * - Primer scroll hacia abajo: desplaza por completo el hero tras el menú sticky y deja
- *   el contenido al tope del espacio efectivo; tras la pausa breve, el scroll es 100% libre.
+ *   el contenido al tope del espacio efectivo (o centrado ópticamente si `centerContentWhenFits`
+ *   está activo y el contenido cabe en pantalla); tras la pausa breve, el scroll es 100% libre.
  * - Al subir desde el contenido: frena la inercia en el tope del contenido y, con un nuevo
  *   scroll hacia arriba, devuelve suavemente al hero inicial (scrollY = 0).
  */
-export function PageMiniHero({ id, children }: PageMiniHeroProps) {
+export function PageMiniHero({
+  id,
+  children,
+  centerContentWhenFits = false,
+}: PageMiniHeroProps) {
   const { isModalOpen } = usePublicShell();
   const heroRef = useRef<HTMLElement | null>(null);
+  const headingRef = useRef<HTMLHeadingElement | null>(null);
   const isModalOpenRef = useRef(isModalOpen);
 
   useEffect(() => {
@@ -64,20 +86,91 @@ export function PageMiniHero({ id, children }: PageMiniHeroProps) {
     let prevScrollY = window.scrollY;
     let lastNativeUpInputAt = 0;
 
-    const getMetrics = () => {
+    const parentSection = heroEl.parentElement;
+    const contentEl = centerContentWhenFits
+      ? parentSection?.querySelector<HTMLElement>(
+          '[data-mini-hero-content="true"]'
+        ) ?? null
+      : null;
+
+    const syncCenteredBottomPadding = () => {
+      if (!active || !centerContentWhenFits || !parentSection || !contentEl) {
+        return;
+      }
+
       const navHeight = getNavbarHeight();
+      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
+      const contentHeight = contentEl.getBoundingClientRect().height;
+      const fitsInEffectiveViewport =
+        contentHeight + CONTENT_TOP_BREATHING_PX * 2 <= effectiveHeight;
+
+      if (fitsInEffectiveViewport) {
+        const topSpace = Math.max(
+          CONTENT_TOP_BREATHING_PX,
+          Math.round(
+            (effectiveHeight - contentHeight) / 2 - OPTICAL_NAV_COMPENSATION_PX
+          )
+        );
+        const bottomSpace = Math.max(
+          CONTENT_TOP_BREATHING_PX,
+          Math.round(effectiveHeight - contentHeight - topSpace)
+        );
+        parentSection.style.paddingBottom = `${bottomSpace}px`;
+      } else {
+        parentSection.style.paddingBottom = `${FALLBACK_BOTTOM_PADDING_PX}px`;
+      }
+    };
+
+    const getMetrics = () => {
+      syncCenteredBottomPadding();
+
+      const navHeight = getNavbarHeight();
+      const effectiveHeight = Math.max(0, window.innerHeight - navHeight);
       const scrollY = window.scrollY;
       const heroRect = heroEl.getBoundingClientRect();
       const maxScrollY = Math.max(
         0,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      const rawContentY = Math.max(
+
+      let rawContentY = Math.max(
         0,
         Math.round(
           heroRect.bottom + scrollY - navHeight - CONTENT_TOP_BREATHING_PX
         )
       );
+
+      if (centerContentWhenFits && contentEl) {
+        const contentRect = contentEl.getBoundingClientRect();
+        const fitsInEffectiveViewport =
+          contentRect.height + CONTENT_TOP_BREATHING_PX * 2 <= effectiveHeight;
+
+        if (fitsInEffectiveViewport) {
+          const topSpace = Math.max(
+            CONTENT_TOP_BREATHING_PX,
+            Math.round(
+              (effectiveHeight - contentRect.height) / 2 -
+                OPTICAL_NAV_COMPENSATION_PX
+            )
+          );
+          const centeredTargetY = Math.max(
+            0,
+            Math.round(contentRect.top + scrollY - navHeight - topSpace)
+          );
+          // Garantiza que el texto del hero siempre quede 100% oculto tras el menú sticky
+          const headingEl = headingRef.current;
+          const minScrollToHideHeroText = headingEl
+            ? Math.max(
+                0,
+                Math.ceil(
+                  headingEl.getBoundingClientRect().bottom + scrollY - navHeight
+                )
+              )
+            : 0;
+          rawContentY = Math.max(centeredTargetY, minScrollToHideHeroText);
+        }
+      }
+
       const contentY = Math.min(rawContentY, maxScrollY);
       const canUseStepChoreography = contentY >= 40;
 
@@ -364,21 +457,49 @@ export function PageMiniHero({ id, children }: PageMiniHeroProps) {
       }
     };
 
+    syncCenteredBottomPadding();
+    if (centerContentWhenFits) {
+      document.fonts?.ready.then(syncCenteredBottomPadding).catch(() => {});
+    }
+
+    const resizeObserver =
+      centerContentWhenFits &&
+      contentEl &&
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(syncCenteredBottomPadding)
+        : null;
+
+    if (resizeObserver && contentEl) {
+      resizeObserver.observe(contentEl);
+    }
+
     window.addEventListener("wheel", handleWheel, { passive: false });
     window.addEventListener("touchstart", handleTouchStart, { passive: true });
     window.addEventListener("touchmove", handleTouchMove, { passive: false });
     window.addEventListener("touchend", handleTouchEnd, { passive: true });
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("scroll", scheduleBoundaryCheck, { passive: true });
+    if (centerContentWhenFits) {
+      window.addEventListener("resize", syncCenteredBottomPadding, {
+        passive: true,
+      });
+    }
 
     return () => {
       active = false;
+      resizeObserver?.disconnect();
       window.removeEventListener("wheel", handleWheel);
       window.removeEventListener("touchstart", handleTouchStart);
       window.removeEventListener("touchmove", handleTouchMove);
       window.removeEventListener("touchend", handleTouchEnd);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("scroll", scheduleBoundaryCheck);
+      if (centerContentWhenFits) {
+        window.removeEventListener("resize", syncCenteredBottomPadding);
+        if (parentSection) {
+          parentSection.style.removeProperty("padding-bottom");
+        }
+      }
       if (animFrameId !== null) {
         window.cancelAnimationFrame(animFrameId);
       }
@@ -386,7 +507,7 @@ export function PageMiniHero({ id, children }: PageMiniHeroProps) {
         window.cancelAnimationFrame(scrollRafId);
       }
     };
-  }, []);
+  }, [centerContentWhenFits]);
 
   return (
     <header
@@ -394,6 +515,7 @@ export function PageMiniHero({ id, children }: PageMiniHeroProps) {
       className="flex min-h-[max(16rem,calc(var(--effective-vh)*0.8))] w-full items-center justify-center pt-4 pb-8 text-center sm:pb-10"
     >
       <h1
+        ref={headingRef}
         id={id}
         className="hero-text-trim max-w-4xl text-balance font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]"
       >
