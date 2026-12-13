@@ -294,8 +294,10 @@ html.fonts-ready body {
   text-box: trim-both cap alphabetic;
 }
 
-/* Indicador visible de foco por teclado en controles interactivos */
-.public-scope :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+/* Indicador visible de foco por teclado en controles interactivos
+   (excluye contenedores de foco programático como tabindex="-1" en el área de lectura modal) */
+.public-scope
+  :is(a, button, input, textarea, select, [tabindex]:not([tabindex="-1"])):focus-visible {
   outline: 2px solid var(--theme-fg);
   outline-offset: 2px;
 }

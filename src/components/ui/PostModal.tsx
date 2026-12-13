@@ -14,7 +14,34 @@ import { formatBlogDate } from "@/lib/utils";
 import type { AdjacentPostLink } from "./post-neighbors";
 
 const SITE_ORIGIN = "https://jpjp.cl";
+const COPY_FEEDBACK_VISIBLE_MS = 2500; // 500ms entrada + 2000ms visible antes del fade-out de 500ms
 const emptySubscribe = () => () => {};
+
+async function copyTextToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Respaldo abajo si la API Clipboard falla o está restringida
+  }
+
+  try {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.setAttribute("readonly", "");
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(textarea);
+    return ok;
+  } catch {
+    return false;
+  }
+}
 
 type PostModalProps = {
   post: Post;
@@ -36,8 +63,10 @@ export function PostModal({
   const { setModalOpen } = usePublicShell();
   const contentScrollRef = useRef<HTMLDivElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isClosingRef = useRef(false);
   const [fadingFromSlug, setFadingFromSlug] = useState<string | null>(null);
+  const [copiedSlug, setCopiedSlug] = useState<string | null>(null);
   const isClient = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -45,6 +74,7 @@ export function PostModal({
   );
 
   const isFading = fadingFromSlug === post.slug;
+  const isCopiedVisible = copiedSlug === post.slug;
   const canonicalPostUrl = `${SITE_ORIGIN}${basePath}/${post.slug}`;
 
   useEffect(() => {
@@ -56,8 +86,27 @@ export function PostModal({
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
+      if (copyTimerRef.current) {
+        clearTimeout(copyTimerRef.current);
+      }
     };
   }, []);
+
+  const handleCopyCanonicalUrl = async () => {
+    const copied = await copyTextToClipboard(canonicalPostUrl);
+    if (!copied) return;
+
+    setCopiedSlug(post.slug);
+
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+    }
+
+    copyTimerRef.current = setTimeout(() => {
+      setCopiedSlug(null);
+      copyTimerRef.current = null;
+    }, COPY_FEEDBACK_VISIBLE_MS);
+  };
 
   const handleClose = useCallback(() => {
     if (isClosingRef.current) return;
@@ -79,6 +128,12 @@ export function PostModal({
     if (isClosingRef.current || isFading) return;
 
     setFadingFromSlug(post.slug);
+
+    if (copyTimerRef.current) {
+      clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = null;
+    }
+    setCopiedSlug(null);
 
     if (timerRef.current) {
       clearTimeout(timerRef.current);
@@ -140,8 +195,8 @@ export function PostModal({
         data-fading={isFading ? "true" : undefined}
         className="fade-500 public-scope theme-normal-box flex max-h-[88dvh] w-full max-w-4xl flex-col bg-[var(--blanco)] text-[var(--negro)]"
       >
-        {/* Espacio en blanco exclusivo superior con hipervínculo "X" */}
-        <header className="flex shrink-0 items-center justify-end bg-[var(--blanco)] px-6 py-4 sm:px-10">
+        {/* Franja superior compacta con botón "X" */}
+        <header className="flex shrink-0 items-center justify-end bg-[var(--blanco)] px-6 pt-4 pb-1 sm:px-10 sm:pt-5 sm:pb-1">
           <button
             type="button"
             onClick={handleClose}
@@ -156,13 +211,45 @@ export function PostModal({
         <div
           ref={contentScrollRef}
           tabIndex={-1}
-          className="modal-scroll-contain flex-1 overflow-y-auto px-6 py-4 focus:outline-none sm:px-10 sm:py-6"
+          className="modal-scroll-contain flex-1 overflow-y-auto px-6 pt-1 pb-4 outline-none sm:px-10 sm:pt-2 sm:pb-6"
         >
           <article className="space-y-6">
             <header className="space-y-2">
-              <p className="break-all font-roman text-sm italic text-[var(--negro)] opacity-60 sm:text-base">
-                {canonicalPostUrl}
-              </p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                <button
+                  type="button"
+                  onClick={handleCopyCanonicalUrl}
+                  aria-label={`Copiar vínculo ${canonicalPostUrl}`}
+                  title="Copiar vínculo"
+                  className="inline-flex max-w-full cursor-pointer items-center gap-2 text-left font-roman text-sm italic text-[var(--negro)] opacity-60 transition-opacity duration-500 ease-in-out hover:opacity-100 sm:text-base"
+                >
+                  <span className="break-all">{canonicalPostUrl}</span>
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                    className="h-3.5 w-3.5 shrink-0"
+                  >
+                    <rect x="5.5" y="5.5" width="8" height="8" />
+                    <path d="M10.5 5.5V2.5H2.5V10.5H5.5" />
+                  </svg>
+                </button>
+
+                <span
+                  aria-hidden={!isCopiedVisible}
+                  className={`pointer-events-none select-none font-roman text-sm text-[var(--negro)] transition-opacity duration-500 ease-in-out sm:text-base ${
+                    isCopiedVisible ? "opacity-100" : "opacity-0"
+                  }`}
+                >
+                  Vínculo copiado al portapapeles
+                </span>
+
+                <span role="status" aria-live="polite" className="sr-only">
+                  {isCopiedVisible ? "Vínculo copiado al portapapeles" : ""}
+                </span>
+              </div>
 
               <h1
                 id="modal-post-title"
