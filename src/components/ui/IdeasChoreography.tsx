@@ -125,24 +125,37 @@ export function IdeasChoreography() {
     const measureCenters = () => {
       const navBottom = getNavBottom();
       const effectiveHeight = Math.max(0, window.innerHeight - navBottom);
-      // Umbrales simétricos con 10% de anticipación al centro efectivo (50%):
-      // - Al bajar: 60% efectivo (40% desde el borde inferior)
-      // - Al subir: 40% efectivo (40% desde el borde superior bajo el menú)
+      // Bloque 1 (Bandcamp): al salir del hero (80% efectivo) hacia el primer bloque,
+      // dispara su color en cuanto el borde superior del Bloque 1 cruza el 65% efectivo,
+      // garantizando el cambio de color durante el primer scroll en cualquier monitor o móvil.
+      const heroExitTriggerY = navBottom + effectiveHeight * 0.65;
+      // Bloques 2 y 3 (SoundCloud e Instagram): umbrales simétricos con 10% de anticipación
+      // al centro efectivo (50%): 60% efectivo al bajar, 40% efectivo al subir.
       const downTriggerY = navBottom + effectiveHeight * 0.6;
       const upTriggerY = navBottom + effectiveHeight * 0.4;
       const rects = blocks.map((el) => el.getBoundingClientRect());
       const centers = rects.map((r) => r.top + r.height / 2);
       const firstBlockTop = rects[0].top;
-      return { downTriggerY, upTriggerY, centers, firstBlockTop };
+      return {
+        heroExitTriggerY,
+        downTriggerY,
+        upTriggerY,
+        centers,
+        firstBlockTop,
+      };
     };
 
     // Estado inicial: blanco oficial en scrollY=0; si el navegador restauró scroll a mitad
-    // de página, sincroniza de inmediato el bloque cuyo centro ya cruzó el umbral de entrada.
+    // de página, sincroniza de inmediato el bloque activo.
     let currentStage = 0;
     const initialScrollY = window.scrollY;
     if (initialScrollY > 4) {
-      const { downTriggerY, centers } = measureCenters();
-      for (let i = 0; i < blocks.length; i++) {
+      const { heroExitTriggerY, downTriggerY, centers, firstBlockTop } =
+        measureCenters();
+      if (firstBlockTop <= heroExitTriggerY) {
+        currentStage = 1;
+      }
+      for (let i = 1; i < blocks.length; i++) {
         if (centers[i] <= downTriggerY) {
           currentStage = i + 1;
         }
@@ -161,16 +174,27 @@ export function IdeasChoreography() {
       const scrollingDown = scrollY > prevScrollY;
       const scrollingUp = scrollY < prevScrollY;
 
-      const { downTriggerY, upTriggerY, centers, firstBlockTop } =
-        measureCenters();
+      const {
+        heroExitTriggerY,
+        downTriggerY,
+        upTriggerY,
+        centers,
+        firstBlockTop,
+      } = measureCenters();
       let nextStage = currentStage;
 
       if (isAtTop) {
         nextStage = 0;
       } else if (scrollingDown) {
-        // Al bajar: cada bloque (1, 2 o 3) dispara su color al alcanzar el 60% efectivo
-        // (40% desde el borde inferior), anticipando los 500ms de transición hacia el centro.
-        for (let i = 0; i < blocks.length; i++) {
+        // Bloque 1 (Bandcamp): dispara el primer color apenas se abandona el hero
+        // hacia el primer bloque (independiente del alto de pantalla o del iframe).
+        if (firstBlockTop <= heroExitTriggerY && nextStage < 1) {
+          nextStage = 1;
+        }
+
+        // Bloques 2 y 3 (SoundCloud e Instagram): mantienen la regla de su centro vertical
+        // al cruzar el 60% efectivo (anticipando los 500ms hacia el 50%).
+        for (let i = 1; i < blocks.length; i++) {
           const stage = i + 1;
           if (centers[i] <= downTriggerY && stage > nextStage) {
             nextStage = stage;
