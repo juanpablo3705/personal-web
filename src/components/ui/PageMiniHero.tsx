@@ -22,6 +22,12 @@ type PageMiniHeroProps = {
 };
 
 /**
+ * Margen superior en blanco (~1 salto de línea = 1.5rem) entre la barra de menú
+ * sticky y el inicio del contenido cuando se completa el primer scroll hacia abajo.
+ */
+const CONTENT_TOP_BREATHING_PX = 24;
+
+/**
  * Hero editorial reservado al 80% del espacio efectivo de pantalla bajo el menú persistente
  * (`calc(var(--effective-vh) * 0.8)` = `calc((100svh - 4.5rem) * 0.8)`), con una línea/frase
  * centrada ópticamente en ambos ejes y el 20% inferior mostrando el inicio del contenido.
@@ -68,7 +74,9 @@ export function PageMiniHero({ id, children }: PageMiniHeroProps) {
       );
       const rawContentY = Math.max(
         0,
-        Math.round(heroRect.bottom + scrollY - navHeight)
+        Math.round(
+          heroRect.bottom + scrollY - navHeight - CONTENT_TOP_BREATHING_PX
+        )
       );
       const contentY = Math.min(rawContentY, maxScrollY);
       const canUseStepChoreography = contentY >= 40;

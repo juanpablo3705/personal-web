@@ -31,7 +31,7 @@ export default async function ProyectosPage({
         Selección de proyectos de software, arquitectura e interfaces digitales.
       </PageMiniHero>
 
-      <div className="min-h-[calc(var(--effective-vh)-6.5rem)] space-y-10">
+      <div className="min-h-[calc(var(--effective-vh)-8rem)] space-y-10">
         <ProyectosCatalogSection posts={posts} />
 
         <Pagination
