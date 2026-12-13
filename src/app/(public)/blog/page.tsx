@@ -32,7 +32,7 @@ export default async function BlogPage({ searchParams }: BlogPageProps) {
   return (
     <section aria-labelledby="blog-hero" className="pb-6">
       <PageMiniHero id="blog-hero">
-        Notas, ensayos y apuntes sobre programación, sistemas y diseño.
+        Registro de apuntes, ensayos y observación del presente.
       </PageMiniHero>
 
       <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">

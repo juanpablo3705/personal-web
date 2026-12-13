@@ -14,7 +14,7 @@ export default function ContactoPage() {
   return (
     <section aria-labelledby="contacto-hero" className="-mb-20 pb-20">
       <PageMiniHero id="contacto-hero" centerContentWhenFits>
-        Espacio abierto para conversaciones, proyectos y colaboraciones.
+        Espacio de contacto, diálogo y encuentro.
       </PageMiniHero>
 
       <div

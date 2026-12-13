@@ -40,7 +40,7 @@ export default async function ProyectosPage({
   return (
     <section aria-labelledby="proyectos-hero" className="pb-6">
       <PageMiniHero id="proyectos-hero">
-        Selección de proyectos de software, arquitectura e interfaces digitales.
+        Catálogo de sistemas en producción, aplicaciones e infraestructura desplegada.
       </PageMiniHero>
 
       <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">

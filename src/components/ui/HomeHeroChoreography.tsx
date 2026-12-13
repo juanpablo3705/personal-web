@@ -104,9 +104,10 @@ export function HomeHeroChoreography() {
         </div>
 
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-          Exploración y desarrollo de software, arquitectura de sistemas y
-          construcción de soluciones digitales donde la precisión técnica
-          converge con la claridad estructural.
+          Exploración y desarrollo de software, diseño de sistemas y
+          arquitectura de soluciones digitales. Una práctica que nace en la
+          lectura crítica del encargo para hacer converger la precisión técnica
+          con la claridad formal.
         </p>
 
         <div aria-hidden="true" />
@@ -119,8 +120,8 @@ export function HomeHeroChoreography() {
         className="flex min-h-[var(--effective-vh)] w-full items-center pt-4 pb-8 sm:pb-10"
       >
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
-          El análisis sistemático, combinado con métodos de programación
-          contemporáneos, permite diseñar flujos inteligibles, interfaces
+          El oficio iterativo, combinado con métodos de programación
+          contemporáneos, permite proyectar flujos inteligibles, interfaces
           singulares y estructuras de datos coherentes, pensadas desde la
           esencialidad y el rigor compositivo visual.
         </p>
