@@ -14,7 +14,7 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const INIT_THEME_AND_FONTS_SCRIPT = `(function(){try{var r=document.documentElement;if(window.location.pathname==="/"){r.classList.add("canvas-inverted");}function show(){if(window.location.pathname==="/"&&window.scrollY>window.innerHeight*0.5){r.classList.remove("canvas-inverted");}r.classList.add("fonts-ready");}if(document.fonts&&document.fonts.load){var t=setTimeout(show,2500);Promise.all([document.fonts.load('400 16px "AvenirLT-Roman"'),document.fonts.load('800 16px "Avenir LT 85 Heavy"'),document.fonts.ready]).then(function(){clearTimeout(t);show();}).catch(function(){clearTimeout(t);show();});}else{show();}}catch(e){document.documentElement.classList.add("fonts-ready");}})();`;
+const INIT_THEME_AND_FONTS_SCRIPT = `(function(){try{var r=document.documentElement,p=window.location.pathname;if(p==="/"||p.indexOf("/proyectos/")===0||p.indexOf("/blog/")===0){r.classList.add("canvas-inverted");}function show(){if(p==="/"&&window.scrollY>window.innerHeight*0.5){r.classList.remove("canvas-inverted");}r.classList.add("fonts-ready");}if(document.fonts&&document.fonts.load){var t=setTimeout(show,2500);Promise.all([document.fonts.load('400 16px "AvenirLT-Roman"'),document.fonts.load('800 16px "Avenir LT 85 Heavy"'),document.fonts.ready]).then(function(){clearTimeout(t);show();}).catch(function(){clearTimeout(t);show();});}else{show();}}catch(e){document.documentElement.classList.add("fonts-ready");}})();`;
 
 export default function RootLayout({
   children,

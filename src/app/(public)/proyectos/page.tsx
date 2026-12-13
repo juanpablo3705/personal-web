@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
-import { preconnect } from "react-dom";
-import { ProyectosCatalogSection } from "@/components/ui/CatalogWithModal";
-import { PageMiniHero } from "@/components/ui/PageMiniHero";
-import { Pagination } from "@/components/ui/Pagination";
+import { CatalogPageView } from "@/components/ui/CatalogPageView";
 import {
   getPublishedPostsPaginated,
   parsePageParam,
@@ -20,41 +17,9 @@ type ProyectosPageProps = {
 export default async function ProyectosPage({
   searchParams,
 }: ProyectosPageProps) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  if (supabaseUrl) {
-    preconnect(supabaseUrl, { crossOrigin: "anonymous" });
-  }
-
   const resolvedSearchParams = await searchParams;
   const page = parsePageParam(resolvedSearchParams.page);
+  const catalog = await getPublishedPostsPaginated("project", page);
 
-  const {
-    posts,
-    totalCount,
-    currentPage,
-    totalPages,
-    hasPrevPage,
-    hasNextPage,
-  } = await getPublishedPostsPaginated("project", page);
-
-  return (
-    <section aria-labelledby="proyectos-hero" className="pb-6">
-      <PageMiniHero id="proyectos-hero">
-        Catálogo de sistemas en producción, aplicaciones e infraestructura desplegada.
-      </PageMiniHero>
-
-      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">
-        <ProyectosCatalogSection posts={posts} />
-
-        <Pagination
-          basePath="/proyectos"
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          hasPrevPage={hasPrevPage}
-          hasNextPage={hasNextPage}
-        />
-      </div>
-    </section>
-  );
+  return <CatalogPageView type="project" catalog={catalog} />;
 }

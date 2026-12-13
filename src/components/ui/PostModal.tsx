@@ -1,12 +1,20 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { createPortal } from "react-dom";
-import Link from "next/link";
 import { usePublicShell } from "@/components/layout/PublicShell";
 import type { Post } from "@/lib/types/database";
 import { formatBlogDate } from "@/lib/utils";
 import type { AdjacentPostLink } from "./post-neighbors";
+
+const SITE_ORIGIN = "https://jpjp.cl";
+const emptySubscribe = () => () => {};
 
 type PostModalProps = {
   post: Post;
@@ -30,8 +38,14 @@ export function PostModal({
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isClosingRef = useRef(false);
   const [fadingFromSlug, setFadingFromSlug] = useState<string | null>(null);
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const isFading = fadingFromSlug === post.slug;
+  const canonicalPostUrl = `${SITE_ORIGIN}${basePath}/${post.slug}`;
 
   useEffect(() => {
     isClosingRef.current = false;
@@ -61,22 +75,8 @@ export function PostModal({
     }, 500);
   }, [onCloseModal, post.slug, setModalOpen]);
 
-  const handleNavigateAdjacent = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    targetSlug: string
-  ) => {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    ) {
-      return;
-    }
-
-    event.preventDefault();
-    if (isClosingRef.current) return;
+  const handleNavigateAdjacent = (targetSlug: string) => {
+    if (isClosingRef.current || isFading) return;
 
     setFadingFromSlug(post.slug);
 
@@ -113,13 +113,14 @@ export function PostModal({
   // Al abrir o cambiar de entrada adyacente, volver arriba y enfocar el área de lectura
   // para que las teclas ArrowDown / PageDown / Space funcionen de inmediato en PC.
   useEffect(() => {
+    if (!isClient) return;
     const scrollEl = contentScrollRef.current;
     if (!scrollEl) return;
     scrollEl.scrollTo({ top: 0 });
     scrollEl.focus({ preventScroll: true });
-  }, [post.slug]);
+  }, [isClient, post.slug]);
 
-  if (typeof document === "undefined") {
+  if (!isClient) {
     return null;
   }
 
@@ -159,6 +160,10 @@ export function PostModal({
         >
           <article className="space-y-6">
             <header className="space-y-2">
+              <p className="break-all font-roman text-sm italic text-[var(--negro)] opacity-60 sm:text-base">
+                {canonicalPostUrl}
+              </p>
+
               <h1
                 id="modal-post-title"
                 className="font-roman text-2xl leading-[1.32] text-[var(--negro)] sm:text-3xl lg:text-[2.1rem]"
@@ -189,31 +194,32 @@ export function PostModal({
           </article>
         </div>
 
-        {/* Espacio en blanco exclusivo inferior con hipervínculos "< Anterior" y "Siguiente >" */}
+        {/* Espacio en blanco exclusivo inferior con botones "< Anterior" y "Siguiente >"
+            (botones nativos para mantener la navegación siempre dentro del modal) */}
         <footer className="flex shrink-0 items-center justify-between gap-4 bg-[var(--blanco)] px-6 py-4 sm:px-10">
           <div>
             {prevPost && (
-              <Link
-                href={`${basePath}/${prevPost.slug}`}
-                onClick={(e) => handleNavigateAdjacent(e, prevPost.slug)}
+              <button
+                type="button"
+                onClick={() => handleNavigateAdjacent(prevPost.slug)}
                 title={prevPost.title}
-                className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+                className="hyper-link cursor-pointer font-heavy text-sm tracking-wide sm:text-base"
               >
                 &lt; Anterior
-              </Link>
+              </button>
             )}
           </div>
 
           <div>
             {nextPost && (
-              <Link
-                href={`${basePath}/${nextPost.slug}`}
-                onClick={(e) => handleNavigateAdjacent(e, nextPost.slug)}
+              <button
+                type="button"
+                onClick={() => handleNavigateAdjacent(nextPost.slug)}
                 title={nextPost.title}
-                className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+                className="hyper-link cursor-pointer font-heavy text-sm tracking-wide sm:text-base"
               >
                 Siguiente &gt;
-              </Link>
+              </button>
             )}
           </div>
         </footer>

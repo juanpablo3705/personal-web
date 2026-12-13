@@ -36,11 +36,35 @@ function renderBlogSummary(summary: string, onOpen: () => void) {
   );
 }
 
-function useCatalogModal(posts: Post[]) {
+type CatalogSectionProps = {
+  posts: Post[];
+  initialActiveSlug?: string;
+  currentPage?: number;
+};
+
+function useCatalogModal(
+  posts: Post[],
+  basePath: "/proyectos" | "/blog",
+  initialActiveSlug?: string,
+  currentPage: number = 1
+) {
   const { setModalOpen } = usePublicShell();
   const [pendingSlug, setPendingSlug] = useState<string | null>(null);
-  const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [activeSlug, setActiveSlug] = useState<string | null>(
+    initialActiveSlug ?? null
+  );
   const lastTriggerRef = useRef<HTMLElement | null>(null);
+
+  const catalogUrl =
+    currentPage > 1 ? `${basePath}?page=${currentPage}` : basePath;
+
+  const syncBrowserUrl = useCallback((nextUrl: string) => {
+    if (typeof window === "undefined") return;
+    const currentUrl = `${window.location.pathname}${window.location.search}`;
+    if (currentUrl !== nextUrl) {
+      window.history.replaceState(null, "", nextUrl);
+    }
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -54,12 +78,14 @@ function useCatalogModal(posts: Post[]) {
     }
     const timerId = window.setTimeout(() => {
       setActiveSlug(pendingSlug);
+      setPendingSlug(null);
+      syncBrowserUrl(`${basePath}/${pendingSlug}`);
     }, MODAL_OPEN_DELAY_MS);
 
     return () => {
       window.clearTimeout(timerId);
     };
-  }, [pendingSlug]);
+  }, [basePath, pendingSlug, syncBrowserUrl]);
 
   const openModal = useCallback(
     (slug: string) => {
@@ -75,10 +101,20 @@ function useCatalogModal(posts: Post[]) {
     [setModalOpen]
   );
 
+  const selectAdjacent = useCallback(
+    (slug: string) => {
+      setPendingSlug(null);
+      setActiveSlug(slug);
+      syncBrowserUrl(`${basePath}/${slug}`);
+    },
+    [basePath, syncBrowserUrl]
+  );
+
   const closeModal = useCallback(() => {
     setModalOpen(false);
     setPendingSlug(null);
     setActiveSlug(null);
+    syncBrowserUrl(catalogUrl);
     const trigger = lastTriggerRef.current;
     lastTriggerRef.current = null;
     if (trigger && typeof window !== "undefined") {
@@ -88,7 +124,7 @@ function useCatalogModal(posts: Post[]) {
         }
       });
     }
-  }, [setModalOpen]);
+  }, [catalogUrl, setModalOpen, syncBrowserUrl]);
 
   const { post: modalPost, prevPost, nextPost } = activeSlug
     ? findPostAndNeighbors(posts, activeSlug)
@@ -96,7 +132,7 @@ function useCatalogModal(posts: Post[]) {
 
   return {
     activeSlug,
-    setActiveSlug,
+    selectAdjacent,
     openModal,
     closeModal,
     modalPost,
@@ -105,16 +141,20 @@ function useCatalogModal(posts: Post[]) {
   };
 }
 
-export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
+export function ProyectosCatalogSection({
+  posts,
+  initialActiveSlug,
+  currentPage = 1,
+}: CatalogSectionProps) {
   const {
     activeSlug,
-    setActiveSlug,
+    selectAdjacent,
     openModal,
     closeModal,
     modalPost,
     prevPost,
     nextPost,
-  } = useCatalogModal(posts);
+  } = useCatalogModal(posts, "/proyectos", initialActiveSlug, currentPage);
 
   return (
     <>
@@ -186,23 +226,27 @@ export function ProyectosCatalogSection({ posts }: { posts: Post[] }) {
           nextPost={nextPost}
           basePath="/proyectos"
           onCloseModal={closeModal}
-          onSelectAdjacent={(slug) => setActiveSlug(slug)}
+          onSelectAdjacent={selectAdjacent}
         />
       )}
     </>
   );
 }
 
-export function BlogCatalogSection({ posts }: { posts: Post[] }) {
+export function BlogCatalogSection({
+  posts,
+  initialActiveSlug,
+  currentPage = 1,
+}: CatalogSectionProps) {
   const {
     activeSlug,
-    setActiveSlug,
+    selectAdjacent,
     openModal,
     closeModal,
     modalPost,
     prevPost,
     nextPost,
-  } = useCatalogModal(posts);
+  } = useCatalogModal(posts, "/blog", initialActiveSlug, currentPage);
 
   return (
     <>
@@ -252,7 +296,7 @@ export function BlogCatalogSection({ posts }: { posts: Post[] }) {
           nextPost={nextPost}
           basePath="/blog"
           onCloseModal={closeModal}
-          onSelectAdjacent={(slug) => setActiveSlug(slug)}
+          onSelectAdjacent={selectAdjacent}
         />
       )}
     </>

@@ -39,6 +39,13 @@ export function usePublicShell() {
   return useContext(PublicShellContext);
 }
 
+function isDirectPostModalPath(path: string): boolean {
+  return (
+    (path.startsWith("/proyectos/") && path.length > "/proyectos/".length) ||
+    (path.startsWith("/blog/") && path.length > "/blog/".length)
+  );
+}
+
 function normalizeInternalUrl(rawHref: string): {
   pathname: string;
   fullUrl: string;
@@ -79,7 +86,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
 
-  const [isModalOpen, setModalOpen] = useState(false);
+  const [isModalOpen, setModalOpen] = useState(() =>
+    isDirectPostModalPath(pathname)
+  );
   const [isHomeAtTop, setIsHomeAtTop] = useState(true);
   const [isFadingOut, setIsFadingOut] = useState(false);
   const [forcingWhiteBg, setForcingWhiteBg] = useState(false);
@@ -124,7 +133,9 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         if (resetScrollToTop) {
           window.scrollTo({ top: 0, left: 0, behavior: "instant" });
         }
-        setModalOpen(false);
+        if (!isDirectPostModalPath(committedPathname)) {
+          setModalOpen(false);
+        }
         setIsFadingOut(false);
         setForcingWhiteBg(false);
         setPendingPathname(null);

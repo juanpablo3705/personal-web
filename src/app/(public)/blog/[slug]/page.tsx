@@ -1,41 +1,40 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PostDetailView } from "@/components/ui/PostDetailView";
-import { getPublishedPostWithNeighbors } from "@/components/ui/post-queries";
+import { CatalogPageView } from "@/components/ui/CatalogPageView";
+import { getPublishedCatalogForSlug } from "@/components/ui/post-queries";
 
-type BlogDetallePageProps = {
+type BlogModalLinkPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({
   params,
-}: BlogDetallePageProps): Promise<Metadata> {
+}: BlogModalLinkPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const result = await getPublishedPostWithNeighbors("blog", slug);
+  const result = await getPublishedCatalogForSlug("blog", slug);
   if (!result) {
     return {};
   }
   return {
-    description: result.post.summary ?? undefined,
+    description: result.targetPost.summary ?? undefined,
   };
 }
 
-export default async function BlogDetallePage({
+export default async function BlogModalLinkPage({
   params,
-}: BlogDetallePageProps) {
+}: BlogModalLinkPageProps) {
   const { slug } = await params;
-  const result = await getPublishedPostWithNeighbors("blog", slug);
+  const result = await getPublishedCatalogForSlug("blog", slug);
 
   if (!result) {
     notFound();
   }
 
   return (
-    <PostDetailView
-      post={result.post}
-      prevPost={result.prevPost}
-      nextPost={result.nextPost}
-      basePath="/blog"
+    <CatalogPageView
+      type="blog"
+      catalog={result.catalog}
+      initialActiveSlug={result.targetPost.slug}
     />
   );
 }

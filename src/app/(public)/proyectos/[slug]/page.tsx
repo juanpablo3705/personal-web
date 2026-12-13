@@ -1,47 +1,40 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { preconnect } from "react-dom";
-import { PostDetailView } from "@/components/ui/PostDetailView";
-import { getPublishedPostWithNeighbors } from "@/components/ui/post-queries";
+import { CatalogPageView } from "@/components/ui/CatalogPageView";
+import { getPublishedCatalogForSlug } from "@/components/ui/post-queries";
 
-type ProyectoDetallePageProps = {
+type ProyectoModalLinkPageProps = {
   params: Promise<{ slug: string }>;
 };
 
 export async function generateMetadata({
   params,
-}: ProyectoDetallePageProps): Promise<Metadata> {
+}: ProyectoModalLinkPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const result = await getPublishedPostWithNeighbors("project", slug);
+  const result = await getPublishedCatalogForSlug("project", slug);
   if (!result) {
     return {};
   }
   return {
-    description: result.post.summary ?? undefined,
+    description: result.targetPost.summary ?? undefined,
   };
 }
 
-export default async function ProyectoDetallePage({
+export default async function ProyectoModalLinkPage({
   params,
-}: ProyectoDetallePageProps) {
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
-  if (supabaseUrl) {
-    preconnect(supabaseUrl, { crossOrigin: "anonymous" });
-  }
-
+}: ProyectoModalLinkPageProps) {
   const { slug } = await params;
-  const result = await getPublishedPostWithNeighbors("project", slug);
+  const result = await getPublishedCatalogForSlug("project", slug);
 
   if (!result) {
     notFound();
   }
 
   return (
-    <PostDetailView
-      post={result.post}
-      prevPost={result.prevPost}
-      nextPost={result.nextPost}
-      basePath="/proyectos"
+    <CatalogPageView
+      type="project"
+      catalog={result.catalog}
+      initialActiveSlug={result.targetPost.slug}
     />
   );
 }

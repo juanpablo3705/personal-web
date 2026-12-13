@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
-import { BlogCatalogSection } from "@/components/ui/CatalogWithModal";
-import { PageMiniHero } from "@/components/ui/PageMiniHero";
-import { Pagination } from "@/components/ui/Pagination";
+import { CatalogPageView } from "@/components/ui/CatalogPageView";
 import {
   getPublishedPostsPaginated,
   parsePageParam,
@@ -19,34 +17,7 @@ type BlogPageProps = {
 export default async function BlogPage({ searchParams }: BlogPageProps) {
   const resolvedSearchParams = await searchParams;
   const page = parsePageParam(resolvedSearchParams.page);
+  const catalog = await getPublishedPostsPaginated("blog", page);
 
-  const {
-    posts,
-    totalCount,
-    currentPage,
-    totalPages,
-    hasPrevPage,
-    hasNextPage,
-  } = await getPublishedPostsPaginated("blog", page);
-
-  return (
-    <section aria-labelledby="blog-hero" className="pb-6">
-      <PageMiniHero id="blog-hero">
-        Registro de apuntes, ensayos y observación del presente.
-      </PageMiniHero>
-
-      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] space-y-10">
-        <BlogCatalogSection posts={posts} />
-
-        <Pagination
-          basePath="/blog"
-          currentPage={currentPage}
-          totalPages={totalPages}
-          totalCount={totalCount}
-          hasPrevPage={hasPrevPage}
-          hasNextPage={hasNextPage}
-        />
-      </div>
-    </section>
-  );
+  return <CatalogPageView type="blog" catalog={catalog} />;
 }

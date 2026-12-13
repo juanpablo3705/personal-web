@@ -8,7 +8,6 @@ export type { AdjacentPostLink };
 
 export const POSTS_PER_PAGE = 20;
 const MAX_PAGE_NUMBER = 1000;
-const NEIGHBOR_SCAN_LIMIT = 500;
 const PUBLIC_POST_COLUMNS =
   "id, type, status, title, slug, summary, thumbnail_url, content, created_at, updated_at";
 
@@ -23,10 +22,9 @@ export type PaginatedPostsResult = {
   hasNextPage: boolean;
 };
 
-export type PostWithNeighbors = {
-  post: Post;
-  prevPost: AdjacentPostLink | null;
-  nextPost: AdjacentPostLink | null;
+export type CatalogForSlugResult = {
+  catalog: PaginatedPostsResult;
+  targetPost: Post;
 };
 
 function sanitizePostRecord(post: Post): Post {
@@ -113,11 +111,11 @@ export async function getPublishedPostsPaginated(
   };
 }
 
-export const getPublishedPostWithNeighbors = cache(
+export const getPublishedCatalogForSlug = cache(
   async (
     type: PostType,
     rawSlug: string
-  ): Promise<PostWithNeighbors | null> => {
+  ): Promise<CatalogForSlugResult | null> => {
     let slug: string;
     try {
       slug = decodeURIComponent(rawSlug);
@@ -127,49 +125,34 @@ export const getPublishedPostWithNeighbors = cache(
 
     const supabase = await createClient();
 
-    const [{ data: post, error }, { data: orderedList }] = await Promise.all([
-      supabase
-        .from("posts")
-        .select(PUBLIC_POST_COLUMNS)
-        .eq("type", type)
-        .eq("status", "published")
-        .eq("slug", slug)
-        .maybeSingle(),
-      supabase
-        .from("posts")
-        .select("slug, title")
-        .eq("type", type)
-        .eq("status", "published")
-        .order("created_at", { ascending: false })
-        .order("id", { ascending: false })
-        .limit(NEIGHBOR_SCAN_LIMIT),
-    ]);
+    const { data: orderedSlugs, error } = await supabase
+      .from("posts")
+      .select("slug")
+      .eq("type", type)
+      .eq("status", "published")
+      .order("created_at", { ascending: false })
+      .order("id", { ascending: false });
 
-    if (error || !post) {
+    if (error || !orderedSlugs || orderedSlugs.length === 0) {
       return null;
     }
 
-    let prevPost: AdjacentPostLink | null = null;
-    let nextPost: AdjacentPostLink | null = null;
+    const targetIndex = orderedSlugs.findIndex((item) => item.slug === slug);
+    if (targetIndex === -1) {
+      return null;
+    }
 
-    if (orderedList && orderedList.length > 0) {
-      const currentIndex = orderedList.findIndex(
-        (item) => item.slug === post.slug
-      );
+    const targetPage = Math.floor(targetIndex / POSTS_PER_PAGE) + 1;
+    const catalog = await getPublishedPostsPaginated(type, targetPage);
+    const targetPost = catalog.posts.find((item) => item.slug === slug);
 
-      if (currentIndex > 0) {
-        nextPost = orderedList[currentIndex - 1] ?? null;
-      }
-
-      if (currentIndex >= 0 && currentIndex < orderedList.length - 1) {
-        prevPost = orderedList[currentIndex + 1] ?? null;
-      }
+    if (!targetPost) {
+      return null;
     }
 
     return {
-      post: sanitizePostRecord(post as Post),
-      prevPost,
-      nextPost,
+      catalog,
+      targetPost,
     };
   }
 );
