@@ -239,8 +239,8 @@ export function PostModal({
 
                 <span
                   aria-hidden={!isCopiedVisible}
-                  className={`pointer-events-none select-none font-roman text-sm text-[var(--negro)] transition-opacity duration-500 ease-in-out sm:text-base ${
-                    isCopiedVisible ? "opacity-100" : "opacity-0"
+                  className={`pointer-events-none select-none font-roman text-sm italic text-[var(--negro)] transition-opacity duration-500 ease-in-out sm:text-base ${
+                    isCopiedVisible ? "opacity-60" : "opacity-0"
                   }`}
                 >
                   Vínculo copiado al portapapeles
