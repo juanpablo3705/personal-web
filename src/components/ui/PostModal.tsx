@@ -14,7 +14,7 @@ import { formatBlogDate } from "@/lib/utils";
 import type { AdjacentPostLink } from "./post-neighbors";
 
 const SITE_ORIGIN = "https://jpjp.cl";
-const COPY_FEEDBACK_VISIBLE_MS = 2500; // 500ms entrada + 2000ms visible antes del fade-out de 500ms
+const COPY_FEEDBACK_VISIBLE_MS = 2000; // 500ms entrada + 1500ms (1.5s) visible antes del fade-out de 500ms
 const emptySubscribe = () => () => {};
 
 async function copyTextToClipboard(text: string): Promise<boolean> {
