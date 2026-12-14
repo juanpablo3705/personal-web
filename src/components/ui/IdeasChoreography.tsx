@@ -254,7 +254,7 @@ export function IdeasChoreography() {
               canciones tristes
             </span>
             <span className="mt-16 block pl-[14%] sm:mt-[4.5rem] sm:pl-[22%] md:pl-[20%]">
-              para sentirse mejor
+              para sentirse mejor.
             </span>
           </p>
 
