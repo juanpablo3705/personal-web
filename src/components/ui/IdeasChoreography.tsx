@@ -254,7 +254,7 @@ export function IdeasChoreography() {
               canciones tristes
             </span>
             <span className="mt-16 block pl-[14%] sm:mt-[4.5rem] sm:pl-[22%] md:pl-[20%]">
-              que me hacen sentir mejor.
+              para sentirse mejor
             </span>
           </p>
 
@@ -373,7 +373,7 @@ export function IdeasChoreography() {
           className="mt-36 flex flex-col items-center space-y-14 sm:mt-48 sm:space-y-20"
         >
           <p className="text-center">
-            También colecciono fotos de perros atrapados en la segunda
+            Además, una colección de fotos de perros atrapados en la segunda
             dimensión...
           </p>
 
