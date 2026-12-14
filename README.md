@@ -1,4 +1,4 @@
-### Juan Pablo Oyanedel — Sitio Web Personal, Portafolio y CMS
+### Sitio Web Personal, Portafolio y CMS - jpjp.cl
 
 Repositorio del sitio web personal, portafolio de proyectos, blog y CMS privado de Juan Pablo Oyanedel, Analista Programador. El proyecto integra una aplicación pública orientada a la presentación profesional y publicación de contenidos junto con un panel administrativo propio, desarrollado sobre Next.js 16 (App Router), React 19, TypeScript y Supabase.
 
@@ -22,9 +22,9 @@ Las transiciones de entrada de todas las secciones utilizan un controlador propi
 
 ### Portal Privado (CMS) y Seguridad
 
-El proyecto incluye un gestor de contenidos privado oculto de la navegación pública (`/login` → `/dashboard` y `/dashboard/editor`), servido con cabeceras `noindex, nofollow` y `Cache-Control: private, no-store`. El acceso está restringido al propietario mediante `src/proxy.ts` en Next.js 16, verificación de sesión e identidad en servidor (`supabase.auth.getUser()` con política *fail-closed*) y políticas Row Level Security (RLS) en PostgreSQL (`public.posts`) y Supabase Storage (`media` y `documents`), bloqueando además la enumeración pública de archivos.
+El proyecto incluye un gestor de contenidos privado oculto de la navegación pública, servido con cabeceras `noindex, nofollow` y `Cache-Control: private, no-store`. El acceso está restringido al propietario mediante el proxy de rutas de Next.js 16, verificación de sesión e identidad en servidor (`supabase.auth.getUser()` con política *fail-closed*) y políticas Row Level Security (RLS) en PostgreSQL y Supabase Storage, bloqueando además la enumeración pública de archivos.
 
-Desde el panel privado se administran borradores y publicaciones de **Proyectos** y **Blog**, edición de contenido enriquecido con TipTap, generación automática de `slug`, carga de miniaturas e imágenes intercaladas (con limpieza automática de archivos huérfanos en Storage) y actualización directa del currículum en PDF (`documents/cv_actual.pdf`). Todas las entradas y mutaciones pasan por validación de esquemas con Zod v4, inspección binaria de cabeceras (*magic bytes*) para imágenes y PDFs, sanitización HTML basada en lista blanca (`sanitize-html`) tanto al guardar como al renderizar, limitación de tasa en login y contacto, campo *honeypot* y cabeceras HTTP estrictas (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Cross-Origin-Resource-Policy`, `Permissions-Policy` y `Referrer-Policy`).
+Desde el panel privado se administran borradores y publicaciones de **Proyectos** y **Blog**, edición de contenido enriquecido con TipTap, generación automática de `slug`, carga de miniaturas e imágenes intercaladas (con limpieza automática de archivos huérfanos en Storage) y actualización directa del currículum en PDF. Todas las entradas y mutaciones pasan por validación de esquemas con Zod v4, inspección binaria de cabeceras (*magic bytes*) para imágenes y PDFs, sanitización HTML basada en lista blanca (`sanitize-html`) tanto al guardar como al renderizar, limitación de tasa en login y contacto, campo *honeypot* y cabeceras HTTP de seguridad (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Cross-Origin-Resource-Policy`, `Permissions-Policy` y `Referrer-Policy`).
 
 ---
 

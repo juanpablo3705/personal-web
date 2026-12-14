@@ -53,7 +53,7 @@ set search_path = public
 as $$
   select
     auth.role() = 'authenticated'
-    and lower(coalesce(auth.jwt() ->> 'email', '')) = lower('juanpablo3705@gmail.com');
+    and lower(coalesce(auth.jwt() ->> 'email', '')) = lower('admin@ejemplo.com');
 $$;
 
 -- 3. rls en public.posts
