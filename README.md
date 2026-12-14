@@ -4,6 +4,12 @@ Repositorio del sitio web personal, portafolio de proyectos, blog y CMS privado 
 
 ---
 
+### Enlace de Producción
+
+[https://jpjp.cl](https://jpjp.cl)
+
+---
+
 ### Estructura del Sitio
 
 La interfaz está construida con HTML semántico y Tailwind CSS v4, sin librerías externas de componentes UI ni motores JavaScript de animación. Utiliza tipografía auto-alojada localmente en formato WOFF con bloqueo inicial pre-pintado (`fonts-ready`) para evitar destellos de fuente de respaldo (FOUT), una paleta monocromática de alto contraste (`#fbfbf9` / `#0e0e0e`) y transiciones sincronizadas de `500ms ease-in-out` ejecutadas en CSS nativo.
@@ -28,12 +34,6 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 
 ---
 
-### Enlace de Producción
-
-[https://jpjp.cl](https://jpjp.cl)
-
----
-
 ### Stack Tecnológico
 
 * **Framework Web:** Next.js 16 (App Router, Server Components, Server Actions, `proxy.ts` y Turbopack)
@@ -52,4 +52,4 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 
 ### Créditos y Autoría
 
-* **Diseño de Interfaz & Desarrollo:** Juan Pablo Oyanedel ([github.com/juanpablo3705](https://github.com/juanpablo3705))
+* **Diseño y Desarrollo:** Juan Pablo Oyanedel ([github.com/juanpablo3705](https://github.com/juanpablo3705))
