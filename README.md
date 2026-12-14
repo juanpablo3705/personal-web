@@ -30,7 +30,7 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 
 ### Enlace de Producción
 
-<a href="https://jpjp.cl" target="_blank" rel="noopener noreferrer">https<span>://</span>jpjp<span>.</span>cl ↗</a>
+[https://jpjp.cl](https://jpjp.cl)
 
 ---
 
@@ -52,4 +52,4 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 
 ### Créditos y Autoría
 
-* **Diseño de Interfaz & Desarrollo:** Juan Pablo Oyanedel (<a href="https://github.com/juanpablo3705" target="_blank" rel="noopener noreferrer">github<span>.</span>com/juanpablo3705 ↗</a>)
+* **Diseño de Interfaz & Desarrollo:** Juan Pablo Oyanedel ([github.com/juanpablo3705](https://github.com/juanpablo3705))
