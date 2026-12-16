@@ -105,7 +105,7 @@ export function HomeHeroChoreography() {
 
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
           Exploración y desarrollo de software, diseño de sistemas y
-          arquitectura de soluciones digitales. Una práctica que nace en la
+          arquitectura de soluciones digitales. Una práctica que nace desde la
           lectura crítica del encargo para hacer converger la precisión técnica
           con la claridad formal.
         </p>

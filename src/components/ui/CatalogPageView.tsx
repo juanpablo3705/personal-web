@@ -29,7 +29,7 @@ export function CatalogPageView({
   const heroId = isProject ? "proyectos-hero" : "blog-hero";
   const basePath = isProject ? "/proyectos" : "/blog";
   const heroText = isProject
-    ? "Catálogo de sistemas implementados, aplicaciones en producción e infraestructura desplegada."
+    ? "Catálogo de implementaciones, despliegues y aplicaciones en producción."
     : "Registro de apuntes, ensayos y observación del presente.";
 
   return (
