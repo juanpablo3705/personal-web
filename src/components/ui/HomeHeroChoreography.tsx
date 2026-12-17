@@ -105,7 +105,7 @@ export function HomeHeroChoreography() {
 
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
           Exploración y desarrollo de software, diseño de sistemas y
-          arquitectura de soluciones digitales. Una práctica que nace desde la
+          arquitectura de soluciones digitales. Una práctica que nace de la
           lectura crítica del dominio para hacer converger la precisión técnica
           con la claridad formal.
         </p>
@@ -122,7 +122,7 @@ export function HomeHeroChoreography() {
         <p className="hero-text-trim w-full text-left font-roman text-2xl leading-[1.32] sm:text-3xl lg:text-[2.1rem]">
           El oficio iterativo, combinado con métodos de programación
           contemporáneos, permite proyectar flujos inteligibles, interfaces
-          singulares y estructuras de datos coherentes, pensadas desde la
+          singulares y estructuras de datos coherentes, desde la
           esencialidad y el rigor compositivo visual.
         </p>
       </section>
