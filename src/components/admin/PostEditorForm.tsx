@@ -283,8 +283,8 @@ export default function PostEditorForm({
           )}
         </div>
 
-        {/* Campo 2: Imagen de portada compacta sobre línea inferior estándar */}
-        <div className="space-y-1">
+        {/* Bloque 2: Imagen de portada (selector y vista previa compacta sin línea negra) */}
+        <div className="space-y-2.5">
           <span
             id="thumbnail-field-label"
             className="block font-roman text-sm sm:text-base"
@@ -292,32 +292,47 @@ export default function PostEditorForm({
             Imagen de portada
           </span>
 
-          <div className="flex min-h-12 w-full flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-current py-2">
-            <div className="flex min-w-0 flex-1 items-center gap-x-3.5">
-              {isUploadingThumbnail ? (
-                <span className="font-roman text-base opacity-60">
-                  Subiendo imagen...
-                </span>
-              ) : thumbnailUrl ? (
-                <>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={thumbnailUrl}
-                    alt="Vista previa de portada"
-                    className="h-10 w-10 shrink-0 object-cover"
-                  />
-                  <span className="truncate font-roman text-sm italic opacity-70 sm:text-base">
-                    {extractFileNameFromUrl(thumbnailUrl)}
-                  </span>
-                </>
-              ) : (
-                <span className="font-roman text-base opacity-40">
-                  Selecciona una imagen (JPG, PNG, WEBP o AVIF)...
-                </span>
-              )}
-            </div>
+          {thumbnailUrl ? (
+            <div className="flex items-center gap-x-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={thumbnailUrl}
+                alt="Vista previa de portada"
+                className="h-20 w-20 shrink-0 object-cover"
+              />
 
-            <div className="flex shrink-0 items-center gap-x-6">
+              <div className="min-w-0 space-y-1.5">
+                <p className="truncate font-roman text-sm italic opacity-65 sm:text-base">
+                  {extractFileNameFromUrl(thumbnailUrl)}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+                  <button
+                    id="thumbnail-trigger"
+                    type="button"
+                    aria-labelledby="thumbnail-field-label thumbnail-trigger"
+                    onClick={() => thumbnailInputRef.current?.click()}
+                    disabled={isSaving || isUploadingThumbnail}
+                    className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                  >
+                    {isUploadingThumbnail
+                      ? "Subiendo imagen..."
+                      : "Cambiar imagen >"}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRemoveThumbnail}
+                    disabled={isSaving || isUploadingThumbnail}
+                    className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                  >
+                    Quitar &gt;
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <button
                 id="thumbnail-trigger"
                 type="button"
@@ -326,21 +341,18 @@ export default function PostEditorForm({
                 disabled={isSaving || isUploadingThumbnail}
                 className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
               >
-                {thumbnailUrl ? "Cambiar >" : "Seleccionar >"}
+                {isUploadingThumbnail
+                  ? "Subiendo imagen..."
+                  : "Seleccionar imagen >"}
               </button>
 
-              {thumbnailUrl && (
-                <button
-                  type="button"
-                  onClick={handleRemoveThumbnail}
-                  disabled={isSaving || isUploadingThumbnail}
-                  className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-                >
-                  Quitar &gt;
-                </button>
+              {!isUploadingThumbnail && (
+                <span className="font-roman text-sm italic opacity-50 sm:text-base">
+                  JPG, PNG, WEBP, GIF o AVIF
+                </span>
               )}
             </div>
-          </div>
+          )}
 
           <input
             ref={thumbnailInputRef}
@@ -356,7 +368,7 @@ export default function PostEditorForm({
           />
 
           {thumbnailError && (
-            <p role="alert" className="pt-1 font-roman text-sm sm:text-base">
+            <p role="alert" className="pt-0.5 font-roman text-sm sm:text-base">
               <span className="font-heavy">Error:</span> {thumbnailError}
             </p>
           )}
