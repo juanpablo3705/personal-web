@@ -24,13 +24,18 @@ export default function CvUploader() {
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     setSelectedFileName(file ? file.name : null);
-    if (state.error || state.success) {
-      setState(initialState);
-    }
+    setState(initialState);
+  }
+
+  function handleCancelSelection() {
+    setSelectedFileName(null);
+    setState(initialState);
+    formRef.current?.reset();
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -43,7 +48,7 @@ export default function CvUploader() {
       setState({
         success: false,
         message: null,
-        error: "Por favor, selecciona un archivo PDF.",
+        error: "Selecciona un archivo PDF.",
       });
       fileInputRef.current?.focus();
       return;
@@ -67,7 +72,7 @@ export default function CvUploader() {
       setState({
         success: false,
         message: null,
-        error: "El archivo PDF supera el tamaño máximo permitido (15 MB).",
+        error: "El PDF supera el máximo permitido (15 MB).",
       });
       fileInputRef.current?.focus();
       return;
@@ -86,7 +91,7 @@ export default function CvUploader() {
             success: false,
             message: null,
             error:
-              "El contenido del archivo no corresponde a un documento PDF válido.",
+              "El contenido del archivo no corresponde a un PDF válido.",
           });
           return;
         }
@@ -132,74 +137,76 @@ export default function CvUploader() {
 
   return (
     <form
+      ref={formRef}
       onSubmit={handleSubmit}
-      aria-labelledby="admin-cv-heading"
+      aria-label="Actualizar currículum en PDF"
       noValidate
-      className="space-y-4"
+      className="inline-flex flex-wrap items-center gap-x-5 gap-y-2"
     >
-      <div className="space-y-1">
-        <p className="font-heavy text-sm sm:text-base">
-          Documento PDF público
-        </p>
-        <p
-          id="cv-file-hint"
-          className="break-all font-roman text-sm italic opacity-75 sm:text-base"
-        >
-          {selectedFileName
-            ? `Archivo seleccionado: ${selectedFileName}`
-            : "documents/cv_actual.pdf · Máximo 15 MB"}
-        </p>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
-        <div>
-          <input
-            ref={fileInputRef}
-            id="cv-file-input"
-            name="cv"
-            type="file"
-            accept="application/pdf,.pdf"
-            aria-describedby="cv-file-hint"
-            aria-invalid={Boolean(state.error) || undefined}
-            disabled={isPending}
-            onChange={handleFileChange}
-            className="peer sr-only"
-          />
-          <label
-            htmlFor="cv-file-input"
-            className="hyper-link cursor-pointer font-roman text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base"
-          >
-            {selectedFileName ? "Cambiar PDF >" : "Seleccionar PDF >"}
-          </label>
-        </div>
-
-        <button
-          type="submit"
+      <div>
+        <input
+          ref={fileInputRef}
+          id="cv-file-input"
+          name="cv"
+          type="file"
+          accept="application/pdf,.pdf"
+          aria-invalid={Boolean(state.error) || undefined}
           disabled={isPending}
-          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          onChange={handleFileChange}
+          className="peer sr-only"
+        />
+        <label
+          htmlFor="cv-file-input"
+          className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
+            selectedFileName ? "font-roman" : "font-heavy tracking-wide"
+          }`}
         >
-          {isPending ? "Subiendo CV..." : "Actualizar CV >"}
-        </button>
+          {selectedFileName ? "Cambiar PDF >" : "Actualizar CV (PDF) >"}
+        </label>
       </div>
+
+      {selectedFileName && (
+        <>
+          <span className="max-w-xs truncate font-roman text-sm italic opacity-70 sm:text-base">
+            {selectedFileName}
+          </span>
+          <button
+            type="submit"
+            disabled={isPending}
+            className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            {isPending ? "Subiendo..." : "Confirmar subida >"}
+          </button>
+          {!isPending && (
+            <button
+              type="button"
+              onClick={handleCancelSelection}
+              className="hyper-link cursor-pointer font-roman text-sm opacity-75 sm:text-base"
+            >
+              Cancelar
+            </button>
+          )}
+        </>
+      )}
 
       {state.success && state.message && (
-        <p
+        <span
           role="status"
           aria-live="polite"
-          className="pt-1 font-roman text-sm sm:text-base"
+          className="font-roman text-sm italic opacity-75 sm:text-base"
         >
-          <span className="font-heavy">Confirmado:</span> {state.message}
-        </p>
+          {state.message}
+        </span>
       )}
 
       {state.error && (
-        <p
+        <span
           role="alert"
           aria-live="polite"
-          className="pt-1 font-roman text-sm sm:text-base"
+          className="font-roman text-sm sm:text-base"
         >
           <span className="font-heavy">Error:</span> {state.error}
-        </p>
+        </span>
       )}
     </form>
   );

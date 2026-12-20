@@ -73,7 +73,7 @@ export default function TiptapEditor({
         "aria-multiline": "true",
         "aria-labelledby": labelId,
         class:
-          "underline-field min-h-[320px] w-full border-0 border-b border-current bg-transparent px-0 py-3 font-editorial-serif editorial-content text-base leading-relaxed text-[var(--theme-fg)] [&_p]:mb-5 [&_a]:font-heavy [&_img]:my-6 [&_img]:max-w-full [&_img]:h-auto [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-heavy [&_h2]:text-base [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-heavy [&_h3]:text-base [&_blockquote]:my-5 [&_blockquote]:border-l [&_blockquote]:border-current [&_blockquote]:pl-4 [&_blockquote]:italic",
+          "editorial-field min-h-[380px] border-0 bg-transparent py-1 pr-0 font-editorial-serif editorial-content text-base leading-relaxed text-[var(--theme-fg)] [&_p]:mb-5 [&_a]:font-heavy [&_img]:my-6 [&_img]:max-w-full [&_img]:h-auto [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-heavy [&_h2]:text-base [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-heavy [&_h3]:text-base [&_blockquote]:my-5 [&_blockquote]:border-l [&_blockquote]:border-current [&_blockquote]:pl-4 [&_blockquote]:italic",
       },
     },
     onUpdate: ({ editor: currentEditor }) => {
@@ -243,75 +243,84 @@ export default function TiptapEditor({
     : !content;
 
   return (
-    <div className="space-y-4">
-      {/* Barra de herramientas tipográfica sin cajas ni líneas: SOLO 5 acciones */}
-      <div
-        role="toolbar"
-        aria-label="Formato de contenido"
-        className="flex flex-wrap items-center gap-x-6 gap-y-2"
-      >
-        <button
-          type="button"
-          onClick={() => editor?.chain().focus().toggleBold().run()}
-          disabled={!editor}
-          aria-pressed={isBold}
-          data-active-highlight={isBold ? "true" : undefined}
-          className="hyper-link cursor-pointer font-heavy text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+    <div className="space-y-3">
+      {/* Encabezado de sección + barra de herramientas sticky sin cajas ni líneas */}
+      <div className="sticky top-[var(--nav-height)] z-20 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 bg-[var(--theme-bg)] py-2.5">
+        <span
+          id={labelId}
+          className="font-roman text-sm opacity-55 sm:text-base"
         >
-          Negrita
-        </button>
+          Contenido
+        </span>
 
-        <button
-          type="button"
-          onClick={() => editor?.chain().focus().toggleItalic().run()}
-          disabled={!editor}
-          aria-pressed={isItalic}
-          data-active-highlight={isItalic ? "true" : undefined}
-          className="hyper-link cursor-pointer font-roman text-sm italic disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+        <div
+          role="toolbar"
+          aria-label="Formato de contenido"
+          className="flex flex-wrap items-center gap-x-6 gap-y-2"
         >
-          Cursiva
-        </button>
+          <button
+            type="button"
+            onClick={() => editor?.chain().focus().toggleBold().run()}
+            disabled={!editor}
+            aria-pressed={isBold}
+            data-active-highlight={isBold ? "true" : undefined}
+            className="hyper-link cursor-pointer font-heavy text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            Negrita
+          </button>
 
-        <button
-          type="button"
-          onClick={() => editor?.chain().focus().toggleUnderline().run()}
-          disabled={!editor}
-          aria-pressed={isUnderline}
-          data-active-highlight={isUnderline ? "true" : undefined}
-          className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-        >
-          <span className="underline underline-offset-2">Subrayado</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => editor?.chain().focus().toggleItalic().run()}
+            disabled={!editor}
+            aria-pressed={isItalic}
+            data-active-highlight={isItalic ? "true" : undefined}
+            className="hyper-link cursor-pointer font-roman text-sm italic disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            Cursiva
+          </button>
 
-        <button
-          type="button"
-          onClick={handleSetLink}
-          disabled={!editor}
-          aria-pressed={isLink}
-          data-active-highlight={isLink ? "true" : undefined}
-          className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-        >
-          Enlace
-        </button>
+          <button
+            type="button"
+            onClick={() => editor?.chain().focus().toggleUnderline().run()}
+            disabled={!editor}
+            aria-pressed={isUnderline}
+            data-active-highlight={isUnderline ? "true" : undefined}
+            className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            <span className="underline underline-offset-2">Subrayado</span>
+          </button>
 
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={!editor || isUploadingImage}
-          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-        >
-          {isUploadingImage ? "Subiendo imagen..." : "Insertar imagen >"}
-        </button>
+          <button
+            type="button"
+            onClick={handleSetLink}
+            disabled={!editor}
+            aria-pressed={isLink}
+            data-active-highlight={isLink ? "true" : undefined}
+            className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            Enlace
+          </button>
 
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept={IMAGE_INPUT_ACCEPT}
-          onChange={handleImageFileChange}
-          className="hidden"
-          aria-hidden="true"
-          tabIndex={-1}
-        />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={!editor || isUploadingImage}
+            className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          >
+            {isUploadingImage ? "Subiendo imagen..." : "Insertar imagen >"}
+          </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept={IMAGE_INPUT_ACCEPT}
+            onChange={handleImageFileChange}
+            className="hidden"
+            aria-hidden="true"
+            tabIndex={-1}
+          />
+        </div>
       </div>
 
       {uploadError && (
@@ -324,9 +333,9 @@ export default function TiptapEditor({
         {showPlaceholder && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-0 font-roman text-base opacity-40"
+            className="pointer-events-none absolute top-1 left-0 font-roman text-base opacity-30"
           >
-            Escribe el contenido completo de la publicación...
+            Comienza a escribir el desarrollo completo de la publicación...
           </span>
         )}
         <EditorContent editor={editor} />

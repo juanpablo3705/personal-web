@@ -25,113 +25,63 @@ export default async function DashboardPage() {
   const posts: Post[] = (postsData as Post[] | null) ?? [];
 
   return (
-    <div className="space-y-20 pt-8 pb-12 sm:pt-10 md:space-y-24">
-      <h1 id="dashboard-heading" className="sr-only">
-        Panel de administración
-      </h1>
-
-      {/* 1. Administración: sesión activa y creación rápida */}
-      <section
-        aria-labelledby="admin-session-heading"
-        className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
-      >
-        <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h2
-            id="admin-session-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
-          >
-            Administración
-          </h2>
-        </div>
-
-        <div className="space-y-8 md:col-span-8">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-            <div className="space-y-1">
-              <p className="break-all font-heavy text-sm sm:text-base">
+    <div className="space-y-16 pt-8 pb-12 sm:space-y-20 sm:pt-10">
+      {/* Encabezado funcional compacto y barra de acciones principales a ancho completo */}
+      <header className="space-y-8">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1
+              id="dashboard-heading"
+              className="font-heavy text-sm sm:text-base"
+            >
+              Panel de administración
+            </h1>
+            {user.email && (
+              <span className="break-all font-roman text-sm italic opacity-60 sm:text-base">
                 {user.email}
-              </p>
-              <p className="font-roman text-sm italic opacity-75 sm:text-base">
-                Sesión activa
-              </p>
-            </div>
-
-            <form action={logoutAction} aria-label="Cerrar sesión activa">
-              <button
-                type="submit"
-                className="hyper-link cursor-pointer font-roman text-sm sm:text-base"
-              >
-                Cerrar sesión &gt;
-              </button>
-            </form>
+              </span>
+            )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
-            <Link
-              href="/dashboard/editor?type=blog"
-              className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+          <form action={logoutAction} aria-label="Cerrar sesión activa">
+            <button
+              type="submit"
+              className="hyper-link cursor-pointer font-roman text-sm sm:text-base"
             >
-              + Nueva entrada de blog &gt;
-            </Link>
-
-            <Link
-              href="/dashboard/editor?type=project"
-              className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
-            >
-              + Nuevo proyecto &gt;
-            </Link>
-          </div>
+              Cerrar sesión &gt;
+            </button>
+          </form>
         </div>
-      </section>
 
-      {/* 2. Currículum: actualización directa del PDF público */}
-      <section
-        aria-labelledby="admin-cv-heading"
-        className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
-      >
-        <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h2
-            id="admin-cv-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-3">
+          <Link
+            href="/dashboard/editor?type=blog"
+            className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
           >
-            Currículum
-          </h2>
-        </div>
+            + Nueva entrada de blog &gt;
+          </Link>
 
-        <div className="md:col-span-8">
+          <Link
+            href="/dashboard/editor?type=project"
+            className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+          >
+            + Nuevo proyecto &gt;
+          </Link>
+
           <CvUploader />
         </div>
-      </section>
+      </header>
 
-      {/* 3. Publicaciones: listado cronológico sin cajas ni líneas divisoras */}
-      <section
-        aria-labelledby="posts-list-heading"
-        className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
-      >
-        <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h2
-            id="posts-list-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
-          >
-            Publicaciones
-          </h2>
-          <p className="mt-1 font-roman text-sm tabular-nums opacity-60 sm:text-base">
-            {posts.length} {posts.length === 1 ? "entrada" : "entradas"}
+      {/* Catálogo completo de entradas a ancho completo */}
+      <section aria-labelledby="posts-list-heading">
+        {error && (
+          <p role="alert" className="mb-8 font-roman text-sm sm:text-base">
+            <span className="font-heavy">Error:</span> No se pudieron cargar las
+            entradas en este momento. Intenta recargar la página.
           </p>
-        </div>
+        )}
 
-        <div className="md:col-span-8">
-          {error && (
-            <p
-              role="alert"
-              className="mb-8 font-roman text-sm sm:text-base"
-            >
-              <span className="font-heavy">Error:</span> No se pudieron cargar
-              las entradas en este momento. Intenta recargar la página.
-            </p>
-          )}
-
-          <PostList posts={posts} />
-        </div>
+        <PostList posts={posts} />
       </section>
     </div>
   );

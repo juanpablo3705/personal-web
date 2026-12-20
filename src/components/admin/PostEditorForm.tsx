@@ -28,9 +28,6 @@ const initialActionState: PostActionState = {
   error: null,
 };
 
-const UNDERLINE_FIELD_CLASS =
-  "underline-field min-h-12 w-full border-0 border-b border-current bg-transparent px-0 py-2.5 font-roman text-base placeholder:opacity-40 disabled:cursor-not-allowed disabled:opacity-50";
-
 function generateCleanSlug(text: string): string {
   return text
     .toLowerCase()
@@ -171,12 +168,22 @@ export default function PostEditorForm({
     }
   }
 
+  const saveButtonLabel = isSaving
+    ? "Guardando... >"
+    : initialPost
+      ? "Actualizar entrada >"
+      : "Guardar entrada >";
+
   return (
     <form
       action={formAction}
       aria-labelledby="editor-heading"
-      className="space-y-20 md:space-y-24"
+      className="space-y-12"
     >
+      <h1 id="editor-heading" className="sr-only">
+        {initialPost ? "Editar publicación" : "Nueva publicación"}
+      </h1>
+
       {initialPost?.id && (
         <input type="hidden" name="id" value={initialPost.id} />
       )}
@@ -184,231 +191,160 @@ export default function PostEditorForm({
       <input type="hidden" name="thumbnail_url" value={thumbnailUrl} />
       <input type="hidden" name="content" value={content} />
 
-      {/* 1. Datos principales: tipo, estado, título y resumen */}
-      <div className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20">
-        <div className="space-y-3 md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h1
-            id="editor-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
-          >
-            {initialPost ? "Editar publicación" : "Nueva publicación"}
-          </h1>
-          <div>
-            <Link
-              href="/dashboard"
-              className="hyper-link font-roman text-sm sm:text-base"
-            >
-              &lt; Volver al panel
-            </Link>
-          </div>
-        </div>
+      {/* 1. Barra superior: retorno al panel y guardado rápido */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <Link
+          href="/dashboard"
+          className="hyper-link font-roman text-sm sm:text-base"
+        >
+          &lt; Volver al panel
+        </Link>
 
-        <div className="space-y-10 md:col-span-8">
-          {state?.error && (
-            <p
-              role="alert"
-              aria-live="polite"
-              className="font-roman text-sm sm:text-base"
-            >
-              <span className="font-heavy">Error:</span> {state.error}
-            </p>
-          )}
-
-          {/* Selectores tipográficos de Tipo y Estado */}
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
-            <fieldset className="min-w-0">
-              <legend className="font-roman text-sm opacity-60 sm:text-base">
-                Tipo
-              </legend>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <div>
-                  <input
-                    id="post-type-blog"
-                    type="radio"
-                    name="type"
-                    value="blog"
-                    checked={type === "blog"}
-                    onChange={() => setType("blog")}
-                    disabled={isSaving}
-                    className="peer sr-only"
-                  />
-                  <label
-                    htmlFor="post-type-blog"
-                    data-active-highlight={type === "blog" ? "true" : undefined}
-                    className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
-                      type === "blog" ? "font-heavy" : "font-roman"
-                    }`}
-                  >
-                    Blog
-                  </label>
-                </div>
-
-                <div>
-                  <input
-                    id="post-type-project"
-                    type="radio"
-                    name="type"
-                    value="project"
-                    checked={type === "project"}
-                    onChange={() => setType("project")}
-                    disabled={isSaving}
-                    className="peer sr-only"
-                  />
-                  <label
-                    htmlFor="post-type-project"
-                    data-active-highlight={
-                      type === "project" ? "true" : undefined
-                    }
-                    className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
-                      type === "project" ? "font-heavy" : "font-roman"
-                    }`}
-                  >
-                    Proyecto
-                  </label>
-                </div>
-              </div>
-            </fieldset>
-
-            <fieldset className="min-w-0">
-              <legend className="font-roman text-sm opacity-60 sm:text-base">
-                Estado
-              </legend>
-              <div className="mt-2.5 flex flex-wrap items-center gap-x-6 gap-y-2">
-                <div>
-                  <input
-                    id="post-status-draft"
-                    type="radio"
-                    name="status"
-                    value="draft"
-                    checked={status === "draft"}
-                    onChange={() => setStatus("draft")}
-                    disabled={isSaving}
-                    className="peer sr-only"
-                  />
-                  <label
-                    htmlFor="post-status-draft"
-                    data-active-highlight={
-                      status === "draft" ? "true" : undefined
-                    }
-                    className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
-                      status === "draft" ? "font-heavy" : "font-roman"
-                    }`}
-                  >
-                    Borrador
-                  </label>
-                </div>
-
-                <div>
-                  <input
-                    id="post-status-published"
-                    type="radio"
-                    name="status"
-                    value="published"
-                    checked={status === "published"}
-                    onChange={() => setStatus("published")}
-                    disabled={isSaving}
-                    className="peer sr-only"
-                  />
-                  <label
-                    htmlFor="post-status-published"
-                    data-active-highlight={
-                      status === "published" ? "true" : undefined
-                    }
-                    className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
-                      status === "published" ? "font-heavy" : "font-roman"
-                    }`}
-                  >
-                    Publicado
-                  </label>
-                </div>
-              </div>
-            </fieldset>
-          </div>
-
-          {/* Título y ruta canónica */}
-          <div className="space-y-1">
-            <label
-              htmlFor="title"
-              className="block font-roman text-sm opacity-60 sm:text-base"
-            >
-              Título
-            </label>
-            <input
-              id="title"
-              name="title"
-              type="text"
-              required
-              maxLength={300}
-              enterKeyHint="next"
-              value={title}
-              onChange={handleTitleChange}
-              aria-describedby="slug-preview"
-              placeholder="Escribe el título de la publicación..."
-              disabled={isSaving}
-              className={UNDERLINE_FIELD_CLASS}
-            />
-            <p
-              id="slug-preview"
-              className="break-all pt-1 font-roman text-sm italic opacity-60 sm:text-base"
-            >
-              /{type === "blog" ? "blog" : "proyectos"}/{slug || "..."}
-            </p>
-          </div>
-
-          {/* Resumen breve */}
-          <div className="space-y-1">
-            <label
-              htmlFor="summary"
-              className="block font-roman text-sm opacity-60 sm:text-base"
-            >
-              Resumen breve
-            </label>
-            <textarea
-              id="summary"
-              name="summary"
-              rows={3}
-              maxLength={3000}
-              value={summary}
-              onChange={(e) => setSummary(e.target.value)}
-              placeholder="Síntesis breve para la vista previa en el catálogo..."
-              disabled={isSaving}
-              className={`${UNDERLINE_FIELD_CLASS} resize-y`}
-            />
-          </div>
-        </div>
+        <button
+          type="submit"
+          disabled={isSaving || isUploadingThumbnail}
+          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+        >
+          {saveButtonLabel}
+        </button>
       </div>
 
-      {/* 2. Portada (Thumbnail en bucket media) */}
-      <section
-        aria-labelledby="editor-thumbnail-heading"
-        className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
-      >
-        <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h2
-            id="editor-thumbnail-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
-          >
-            Portada
-          </h2>
-          <p className="mt-1 font-roman text-sm italic opacity-60 sm:text-base">
-            {type === "project" ? "Visible en proyectos" : "Opcional en blog"}
-          </p>
-        </div>
+      {state?.error && (
+        <p
+          role="alert"
+          aria-live="polite"
+          className="font-roman text-sm sm:text-base"
+        >
+          <span className="font-heavy">Error:</span> {state.error}
+        </p>
+      )}
 
-        <div className="space-y-4 md:col-span-8">
-          <div className="space-y-1">
-            <p className="font-heavy text-sm sm:text-base">
-              {thumbnailUrl ? "Imagen cargada" : "Sin imagen seleccionada"}
-            </p>
-            <p
-              id="thumbnail-hint"
-              className="font-roman text-sm italic opacity-75 sm:text-base"
-            >
-              JPG, PNG, WEBP, GIF o AVIF · Máximo 10 MB
-            </p>
-          </div>
+      {/* 2. Franja horizontal compacta de metadatos: Tipo, Estado y Portada */}
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-x-10 gap-y-4 sm:gap-x-14">
+          <fieldset className="min-w-0">
+            <legend className="sr-only">Tipo de publicación</legend>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span
+                aria-hidden="true"
+                className="font-roman text-sm opacity-55 sm:text-base"
+              >
+                Tipo
+              </span>
 
-          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
+              <div>
+                <input
+                  id="post-type-blog"
+                  type="radio"
+                  name="type"
+                  value="blog"
+                  checked={type === "blog"}
+                  onChange={() => setType("blog")}
+                  disabled={isSaving}
+                  className="peer sr-only"
+                />
+                <label
+                  htmlFor="post-type-blog"
+                  data-active-highlight={type === "blog" ? "true" : undefined}
+                  className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
+                    type === "blog" ? "font-heavy" : "font-roman"
+                  }`}
+                >
+                  Blog
+                </label>
+              </div>
+
+              <div>
+                <input
+                  id="post-type-project"
+                  type="radio"
+                  name="type"
+                  value="project"
+                  checked={type === "project"}
+                  onChange={() => setType("project")}
+                  disabled={isSaving}
+                  className="peer sr-only"
+                />
+                <label
+                  htmlFor="post-type-project"
+                  data-active-highlight={
+                    type === "project" ? "true" : undefined
+                  }
+                  className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
+                    type === "project" ? "font-heavy" : "font-roman"
+                  }`}
+                >
+                  Proyecto
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset className="min-w-0">
+            <legend className="sr-only">Estado de publicación</legend>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span
+                aria-hidden="true"
+                className="font-roman text-sm opacity-55 sm:text-base"
+              >
+                Estado
+              </span>
+
+              <div>
+                <input
+                  id="post-status-draft"
+                  type="radio"
+                  name="status"
+                  value="draft"
+                  checked={status === "draft"}
+                  onChange={() => setStatus("draft")}
+                  disabled={isSaving}
+                  className="peer sr-only"
+                />
+                <label
+                  htmlFor="post-status-draft"
+                  data-active-highlight={
+                    status === "draft" ? "true" : undefined
+                  }
+                  className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
+                    status === "draft" ? "font-heavy" : "font-roman"
+                  }`}
+                >
+                  Borrador
+                </label>
+              </div>
+
+              <div>
+                <input
+                  id="post-status-published"
+                  type="radio"
+                  name="status"
+                  value="published"
+                  checked={status === "published"}
+                  onChange={() => setStatus("published")}
+                  disabled={isSaving}
+                  className="peer sr-only"
+                />
+                <label
+                  htmlFor="post-status-published"
+                  data-active-highlight={
+                    status === "published" ? "true" : undefined
+                  }
+                  className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
+                    status === "published" ? "font-heavy" : "font-roman"
+                  }`}
+                >
+                  Publicado
+                </label>
+              </div>
+            </div>
+          </fieldset>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            <span className="font-roman text-sm opacity-55 sm:text-base">
+              Portada
+            </span>
+
             <div>
               <input
                 ref={thumbnailInputRef}
@@ -416,7 +352,6 @@ export default function PostEditorForm({
                 name="thumbnail_file"
                 type="file"
                 accept={IMAGE_INPUT_ACCEPT}
-                aria-describedby="thumbnail-hint"
                 onChange={handleThumbnailChange}
                 disabled={isSaving || isUploadingThumbnail}
                 className="peer sr-only"
@@ -428,7 +363,7 @@ export default function PostEditorForm({
                 {isUploadingThumbnail
                   ? "Subiendo imagen..."
                   : thumbnailUrl
-                    ? "Reemplazar imagen >"
+                    ? "Cambiar imagen >"
                     : "Seleccionar imagen >"}
               </label>
             </div>
@@ -438,75 +373,107 @@ export default function PostEditorForm({
                 type="button"
                 onClick={handleRemoveThumbnail}
                 disabled={isSaving || isUploadingThumbnail}
-                className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                className="hyper-link cursor-pointer font-roman text-sm opacity-75 disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
               >
-                Quitar imagen &gt;
+                Quitar
               </button>
             )}
           </div>
-
-          {thumbnailError && (
-            <p role="alert" className="pt-1 font-roman text-sm sm:text-base">
-              <span className="font-heavy">Error:</span> {thumbnailError}
-            </p>
-          )}
-
-          {thumbnailUrl && (
-            <div className="pt-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={thumbnailUrl}
-                alt="Vista previa de imagen de portada"
-                className="h-40 w-40 object-cover"
-              />
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* 3. Contenido enriquecido (Tiptap minimalista) y guardado */}
-      <section
-        aria-labelledby="editor-content-heading"
-        className="grid w-full grid-cols-1 items-start gap-y-6 md:grid-cols-12 md:gap-x-12 lg:gap-x-20"
-      >
-        <div className="md:sticky md:top-[calc(var(--nav-height)+2rem)] md:col-span-4">
-          <h2
-            id="editor-content-heading"
-            className="font-roman text-sm opacity-60 sm:text-base"
-          >
-            Contenido
-          </h2>
         </div>
 
-        <div className="space-y-10 md:col-span-8">
-          <TiptapEditor
-            content={content}
-            onChange={setContent}
-            labelId="editor-content-heading"
-          />
+        {thumbnailError && (
+          <p role="alert" className="font-roman text-sm sm:text-base">
+            <span className="font-heavy">Error:</span> {thumbnailError}
+          </p>
+        )}
 
-          <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-2">
-            <Link
-              href="/dashboard"
-              className="hyper-link font-roman text-sm sm:text-base"
-            >
-              &lt; Cancelar
-            </Link>
-
-            <button
-              type="submit"
-              disabled={isSaving || isUploadingThumbnail}
-              className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
-            >
-              {isSaving
-                ? "Guardando... >"
-                : initialPost
-                  ? "Actualizar entrada >"
-                  : "Guardar entrada >"}
-            </button>
+        {thumbnailUrl && (
+          <div className="pt-1">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={thumbnailUrl}
+              alt="Vista previa de imagen de portada"
+              className="h-32 w-32 object-cover sm:h-36 sm:w-36"
+            />
           </div>
+        )}
+      </div>
+
+      {/* 3. Lienzo editorial de escritura (Título, Resumen breve y Contenido WYSIWYG sin cajas ni líneas) */}
+      <div className="space-y-12 pt-2">
+        <div>
+          <label
+            htmlFor="title"
+            className="block font-roman text-sm opacity-55 sm:text-base"
+          >
+            Título
+          </label>
+          <input
+            id="title"
+            name="title"
+            type="text"
+            required
+            maxLength={300}
+            enterKeyHint="next"
+            value={title}
+            onChange={handleTitleChange}
+            aria-describedby="slug-preview"
+            placeholder="Título de la publicación"
+            disabled={isSaving}
+            className="editorial-field mt-2 block border-0 bg-transparent py-1 pr-0 font-roman text-2xl leading-[1.32] text-[var(--theme-fg)] placeholder:opacity-30 disabled:cursor-not-allowed disabled:opacity-50 sm:text-3xl lg:text-[2.1rem]"
+          />
+          <p
+            id="slug-preview"
+            className="mt-1.5 break-all font-roman text-sm italic opacity-55 sm:text-base"
+          >
+            /{type === "blog" ? "blog" : "proyectos"}/{slug || "..."}
+          </p>
         </div>
-      </section>
+
+        <div>
+          <label
+            htmlFor="summary"
+            className="block font-roman text-sm opacity-55 sm:text-base"
+          >
+            Resumen breve
+          </label>
+          <textarea
+            id="summary"
+            name="summary"
+            rows={3}
+            maxLength={3000}
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            placeholder="Escribe una síntesis breve para la vista previa en el catálogo..."
+            disabled={isSaving}
+            className="editorial-field mt-2 block resize-y border-0 bg-transparent py-1 pr-0 font-roman text-base leading-relaxed text-[var(--theme-fg)] placeholder:opacity-30 disabled:cursor-not-allowed disabled:opacity-50"
+          />
+        </div>
+
+        <TiptapEditor
+          content={content}
+          onChange={setContent}
+          labelId="editor-content-heading"
+        />
+      </div>
+
+      {/* 4. Cierre de acciones inferiores */}
+      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4 pt-6">
+        <Link
+          href="/dashboard"
+          className="hyper-link font-roman text-sm sm:text-base"
+        >
+          &lt; Cancelar
+        </Link>
+
+        <button
+          type="submit"
+          disabled={isSaving || isUploadingThumbnail}
+          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-60 sm:text-base"
+        >
+          {saveButtonLabel}
+        </button>
+      </div>
     </form>
   );
 }
