@@ -329,11 +329,11 @@ export default function TiptapEditor({
         </p>
       )}
 
-      <div className="relative">
+      <div className="group relative">
         {showPlaceholder && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 left-0 font-roman text-base opacity-30"
+            className="pointer-events-none absolute top-1 left-0 font-roman text-base opacity-30 group-focus-within:opacity-0"
           >
             Comienza a escribir el desarrollo completo de la publicación...
           </span>
