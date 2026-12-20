@@ -306,19 +306,19 @@ html.fonts-ready body {
       input,
       textarea,
       select,
-      [contenteditable="true"],
-      [contenteditable=""],
-      .underline-field,
-      .editorial-field
+      [contenteditable]:not([contenteditable="false"]),
+      .ProseMirror,
+      .underline-field
     )
   ):focus-visible {
   outline: 2px solid var(--theme-fg);
   outline-offset: 2px;
 }
 
-/* Regla universal de formularios en todo el sitio (público y portal privado):
-   al seleccionar cualquier campo de escritura no aparece ningún recuadro, borde ni barra extra;
-   únicamente desaparece el texto gris de ejemplo (placeholder) y aparece el cursor */
+/* Regla universal de formularios estilo /contacto en todo el sitio (público y portal privado):
+   todo campo rellenable se compone de etiqueta descriptiva arriba, placeholder gris (opacity: 0.4)
+   y línea negra inferior (.underline-field); al seleccionarlo jamás aparece recuadro negro,
+   borde perimetral ni barra lateral — únicamente desaparece el placeholder y aparece el cursor */
 .public-scope
   :is(
     input:not(
@@ -329,10 +329,9 @@ html.fonts-ready body {
     ),
     textarea,
     select,
-    [contenteditable="true"],
-    [contenteditable=""],
-    .underline-field,
-    .editorial-field
+    [contenteditable]:not([contenteditable="false"]),
+    .ProseMirror,
+    .underline-field
   ):is(:focus, :focus-visible) {
   outline: 2px solid transparent;
   outline-offset: 0;
@@ -348,13 +347,7 @@ html.fonts-ready body {
       [type="hidden"]
     ),
     textarea,
-    .underline-field,
-    .editorial-field
+    .underline-field
   ):focus::placeholder {
   opacity: 0;
-}
-
-/* Superficies de escritura sin cajas ni líneas horizontales en el editor del CMS */
-.public-scope .editorial-field {
-  width: 100%;
 }

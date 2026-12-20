@@ -73,7 +73,7 @@ export default function TiptapEditor({
         "aria-multiline": "true",
         "aria-labelledby": labelId,
         class:
-          "editorial-field min-h-[380px] border-0 bg-transparent py-1 pr-0 font-editorial-serif editorial-content text-base leading-relaxed text-[var(--theme-fg)] [&_p]:mb-5 [&_a]:font-heavy [&_img]:my-6 [&_img]:max-w-full [&_img]:h-auto [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-heavy [&_h2]:text-base [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-heavy [&_h3]:text-base [&_blockquote]:my-5 [&_blockquote]:border-l [&_blockquote]:border-current [&_blockquote]:pl-4 [&_blockquote]:italic",
+          "underline-field min-h-[320px] w-full border-0 border-b border-current bg-transparent px-0 py-2.5 font-roman editorial-content text-base leading-relaxed text-[var(--theme-fg)] [&_p]:mb-5 [&_a]:font-heavy [&_img]:my-6 [&_img]:max-w-full [&_img]:h-auto [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-heavy [&_h2]:text-base [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-heavy [&_h3]:text-base [&_blockquote]:my-5 [&_blockquote]:border-l [&_blockquote]:border-current [&_blockquote]:pl-4 [&_blockquote]:italic",
       },
     },
     onUpdate: ({ editor: currentEditor }) => {
@@ -243,13 +243,10 @@ export default function TiptapEditor({
     : !content;
 
   return (
-    <div className="space-y-3">
-      {/* Encabezado de sección + barra de herramientas sticky sin cajas ni líneas */}
-      <div className="sticky top-[var(--nav-height)] z-20 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 bg-[var(--theme-bg)] py-2.5">
-        <span
-          id={labelId}
-          className="font-roman text-sm opacity-55 sm:text-base"
-        >
+    <div className="space-y-1">
+      {/* Etiqueta descriptiva estilo Contacto + barra de formato sticky */}
+      <div className="sticky top-[var(--nav-height)] z-20 flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 bg-[var(--theme-bg)] py-1.5">
+        <span id={labelId} className="font-roman text-sm sm:text-base">
           Contenido
         </span>
 
@@ -324,7 +321,7 @@ export default function TiptapEditor({
       </div>
 
       {uploadError && (
-        <p role="alert" className="font-roman text-sm sm:text-base">
+        <p role="alert" className="pb-1 font-roman text-sm sm:text-base">
           <span className="font-heavy">Error:</span> {uploadError}
         </p>
       )}
@@ -333,9 +330,9 @@ export default function TiptapEditor({
         {showPlaceholder && (
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-1 left-0 font-roman text-base opacity-30 group-focus-within:opacity-0"
+            className="pointer-events-none absolute top-2.5 left-0 font-roman text-base opacity-40 group-focus-within:opacity-0"
           >
-            Comienza a escribir el desarrollo completo de la publicación...
+            Escribe el contenido completo de la publicación...
           </span>
         )}
         <EditorContent editor={editor} />

@@ -114,20 +114,123 @@ export default function PostList({ posts }: PostListProps) {
             : "No hay entradas en esta categoría."}
         </p>
       ) : (
-        <div>
-          {/* Encabezados discretos de columna en escritorio (sin líneas divisoras) */}
-          <div
-            aria-hidden="true"
-            className="mb-5 hidden font-roman text-sm opacity-45 md:grid md:grid-cols-[minmax(0,1fr)_5.5rem_6.25rem_6.75rem_auto] md:gap-x-5"
-          >
-            <span>Título</span>
-            <span>Tipo</span>
-            <span>Estado</span>
-            <span>Fecha</span>
-            <span className="text-right">Acciones</span>
-          </div>
+        <>
+          {/* Vista de escritorio (>= 1024px): tabla semántica sin bordes ni líneas divisoras
+              que garantiza alineación exacta entre cada encabezado y su columna de datos */}
+          <table className="hidden w-full border-collapse text-left font-roman text-sm lg:table sm:text-base">
+            <caption className="sr-only">
+              Listado de publicaciones registradas en el CMS
+            </caption>
+            <thead>
+              <tr className="font-roman text-sm opacity-45">
+                <th scope="col" className="w-full pb-5 pr-6 font-roman">
+                  Título
+                </th>
+                <th
+                  scope="col"
+                  className="pb-5 pr-6 whitespace-nowrap font-roman"
+                >
+                  Tipo
+                </th>
+                <th
+                  scope="col"
+                  className="pb-5 pr-6 whitespace-nowrap font-roman"
+                >
+                  Estado
+                </th>
+                <th
+                  scope="col"
+                  className="pb-5 pr-8 whitespace-nowrap font-roman"
+                >
+                  Fecha
+                </th>
+                <th
+                  scope="col"
+                  className="pb-5 whitespace-nowrap text-right font-roman"
+                >
+                  Acciones
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filteredPosts.map((post) => {
+                const isRowBusy = isPending && pendingId === post.id;
+                const typeLabel = post.type === "blog" ? "Blog" : "Proyecto";
+                const isPublished = post.status === "published";
+                const statusLabel = isPublished ? "Publicado" : "Borrador";
+                const formattedDate = formatBlogDate(post.created_at) || "—";
+                const publicPath = `/${post.type === "blog" ? "blog" : "proyectos"}/${post.slug}`;
 
-          <ul role="list" className="space-y-9 md:space-y-7">
+                return (
+                  <tr key={post.id} className="align-baseline">
+                    <th scope="row" className="py-3.5 pr-6 font-roman">
+                      <div className="font-heavy text-sm sm:text-base">
+                        {post.title}
+                      </div>
+                      <div className="mt-0.5 break-all font-roman text-sm italic opacity-55">
+                        {publicPath}
+                      </div>
+                    </th>
+
+                    <td className="py-3.5 pr-6 whitespace-nowrap font-roman opacity-75">
+                      {typeLabel}
+                    </td>
+
+                    <td className="py-3.5 pr-6 whitespace-nowrap">
+                      <span
+                        className={
+                          isPublished
+                            ? "font-heavy"
+                            : "font-roman italic opacity-60"
+                        }
+                      >
+                        {statusLabel}
+                      </span>
+                    </td>
+
+                    <td className="py-3.5 pr-8 whitespace-nowrap font-roman tabular-nums opacity-60">
+                      <time dateTime={post.created_at}>{formattedDate}</time>
+                    </td>
+
+                    <td className="py-3.5 whitespace-nowrap text-right">
+                      <div className="inline-flex items-center justify-end gap-x-7">
+                        <Link
+                          href={`/dashboard/editor?id=${post.id}`}
+                          className="hyper-link whitespace-nowrap font-heavy text-sm sm:text-base"
+                        >
+                          Editar<span className="sr-only"> {post.title}</span>{" "}
+                          &gt;
+                        </Link>
+
+                        <button
+                          type="button"
+                          disabled={isRowBusy}
+                          onClick={() => handleToggleStatus(post)}
+                          className="hyper-link cursor-pointer whitespace-nowrap font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                        >
+                          {isPublished ? "Pasar a borrador" : "Publicar"}
+                          <span className="sr-only"> {post.title}</span> &gt;
+                        </button>
+
+                        <button
+                          type="button"
+                          disabled={isRowBusy}
+                          onClick={() => handleDelete(post)}
+                          className="hyper-link cursor-pointer whitespace-nowrap font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                        >
+                          Eliminar
+                          <span className="sr-only"> {post.title}</span> &gt;
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+
+          {/* Vista móvil y tablet (< 1024px): bloques apilados sin colisión de acciones */}
+          <ul role="list" className="space-y-9 lg:hidden">
             {filteredPosts.map((post) => {
               const isRowBusy = isPending && pendingId === post.id;
               const typeLabel = post.type === "blog" ? "Blog" : "Proyecto";
@@ -138,41 +241,34 @@ export default function PostList({ posts }: PostListProps) {
 
               return (
                 <li key={post.id}>
-                  <article className="grid grid-cols-1 gap-y-2 md:grid-cols-[minmax(0,1fr)_5.5rem_6.25rem_6.75rem_auto] md:items-baseline md:gap-x-5">
-                    {/* Columna 1: Título y ruta pública */}
-                    <div className="min-w-0">
-                      <h3 className="font-heavy text-sm sm:text-base">
-                        {post.title}
-                      </h3>
-                      <p className="mt-0.5 truncate font-roman text-sm italic opacity-55">
-                        {publicPath}
+                  <article className="space-y-2.5">
+                    <div className="space-y-0.5">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                        <h3 className="font-heavy text-sm sm:text-base">
+                          {post.title}
+                        </h3>
+                        <time
+                          dateTime={post.created_at}
+                          className="shrink-0 font-roman text-sm tabular-nums opacity-60 sm:text-base"
+                        >
+                          {formattedDate}
+                        </time>
+                      </div>
+
+                      <p className="break-all font-roman text-sm italic opacity-65 sm:text-base">
+                        {typeLabel} ·{" "}
+                        <span
+                          className={
+                            isPublished ? "font-heavy not-italic" : undefined
+                          }
+                        >
+                          {statusLabel}
+                        </span>{" "}
+                        · {publicPath}
                       </p>
                     </div>
 
-                    {/* Columnas 2, 3 y 4: en móvil se agrupan en una línea compacta; en escritorio se alinean en columnas */}
-                    <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm md:contents sm:text-base">
-                      <span className="font-roman opacity-75">{typeLabel}</span>
-
-                      <span
-                        className={
-                          isPublished
-                            ? "font-heavy"
-                            : "font-roman italic opacity-60"
-                        }
-                      >
-                        {statusLabel}
-                      </span>
-
-                      <time
-                        dateTime={post.created_at}
-                        className="font-roman tabular-nums opacity-60"
-                      >
-                        {formattedDate}
-                      </time>
-                    </div>
-
-                    {/* Columna 5: Acciones */}
-                    <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 md:justify-end md:pt-0">
+                    <div className="flex flex-wrap items-center gap-x-7 gap-y-2 pt-0.5">
                       <Link
                         href={`/dashboard/editor?id=${post.id}`}
                         className="hyper-link font-heavy text-sm sm:text-base"
@@ -187,9 +283,7 @@ export default function PostList({ posts }: PostListProps) {
                         onClick={() => handleToggleStatus(post)}
                         className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
                       >
-                        {post.status === "published"
-                          ? "Pasar a borrador"
-                          : "Publicar"}
+                        {isPublished ? "Pasar a borrador" : "Publicar"}
                         <span className="sr-only"> {post.title}</span> &gt;
                       </button>
 
@@ -208,7 +302,7 @@ export default function PostList({ posts }: PostListProps) {
               );
             })}
           </ul>
-        </div>
+        </>
       )}
     </div>
   );

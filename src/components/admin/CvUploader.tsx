@@ -24,6 +24,7 @@ export default function CvUploader() {
   const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
   const formRef = useRef<HTMLFormElement | null>(null);
 
   function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
@@ -50,7 +51,7 @@ export default function CvUploader() {
         message: null,
         error: "Selecciona un archivo PDF.",
       });
-      fileInputRef.current?.focus();
+      triggerButtonRef.current?.focus();
       return;
     }
 
@@ -64,7 +65,7 @@ export default function CvUploader() {
         message: null,
         error: "El archivo debe estar en formato PDF (.pdf).",
       });
-      fileInputRef.current?.focus();
+      triggerButtonRef.current?.focus();
       return;
     }
 
@@ -74,7 +75,7 @@ export default function CvUploader() {
         message: null,
         error: "El PDF supera el máximo permitido (15 MB).",
       });
-      fileInputRef.current?.focus();
+      triggerButtonRef.current?.focus();
       return;
     }
 
@@ -143,27 +144,30 @@ export default function CvUploader() {
       noValidate
       className="inline-flex flex-wrap items-center gap-x-5 gap-y-2"
     >
-      <div>
-        <input
-          ref={fileInputRef}
-          id="cv-file-input"
-          name="cv"
-          type="file"
-          accept="application/pdf,.pdf"
-          aria-invalid={Boolean(state.error) || undefined}
-          disabled={isPending}
-          onChange={handleFileChange}
-          className="peer sr-only"
-        />
-        <label
-          htmlFor="cv-file-input"
-          className={`hyper-link cursor-pointer text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base ${
-            selectedFileName ? "font-roman" : "font-heavy tracking-wide"
-          }`}
-        >
-          {selectedFileName ? "Cambiar PDF >" : "Actualizar CV (PDF) >"}
-        </label>
-      </div>
+      <input
+        ref={fileInputRef}
+        id="cv-file-input"
+        name="cv"
+        type="file"
+        accept="application/pdf,.pdf"
+        disabled={isPending}
+        onChange={handleFileChange}
+        className="hidden"
+        tabIndex={-1}
+        aria-hidden="true"
+      />
+
+      <button
+        ref={triggerButtonRef}
+        type="button"
+        onClick={() => fileInputRef.current?.click()}
+        disabled={isPending}
+        className={`hyper-link cursor-pointer text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base ${
+          selectedFileName ? "font-roman" : "font-heavy tracking-wide"
+        }`}
+      >
+        {selectedFileName ? "Cambiar PDF >" : "Actualizar CV (PDF) >"}
+      </button>
 
       {selectedFileName && (
         <>
@@ -183,7 +187,7 @@ export default function CvUploader() {
               onClick={handleCancelSelection}
               className="hyper-link cursor-pointer font-roman text-sm opacity-75 sm:text-base"
             >
-              Cancelar
+              Cancelar &gt;
             </button>
           )}
         </>
