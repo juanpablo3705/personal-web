@@ -1,6 +1,5 @@
 import Link from "next/link";
 import LoginForm from "@/components/admin/LoginForm";
-import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { logoutAction } from "@/lib/actions/auth";
 import { getAuthenticatedAdmin } from "@/lib/supabase/admin-auth";
 
@@ -9,15 +8,18 @@ export default async function LoginPage() {
   const activeEmail = isAuthorized && user?.email ? user.email : null;
 
   return (
-    <section aria-labelledby="login-heading" className="pb-6">
-      <PageMiniHero id="login-heading">
-        Acceso privado para administrar publicaciones y contenido del sitio.
-      </PageMiniHero>
+    <section
+      aria-labelledby="login-heading"
+      className="-mb-20 flex min-h-[var(--effective-dvh)] w-full items-center justify-center pt-6 pb-12"
+    >
+      <h1 id="login-heading" className="sr-only">
+        Acceso al portal privado
+      </h1>
 
-      <div className="min-h-[calc(max(var(--effective-vh),var(--effective-dvh))-8rem)] max-w-[560px] space-y-8">
+      <div className="w-full max-w-md space-y-8">
         {activeEmail && (
-          <div className="space-y-4 border border-current p-5 font-roman text-sm sm:text-base">
-            <p>
+          <div className="space-y-3 border-b border-current pb-6 font-roman text-sm sm:text-base">
+            <p className="break-words">
               Sesión activa como{" "}
               <span className="font-heavy">{activeEmail}</span>.
             </p>
@@ -28,7 +30,7 @@ export default async function LoginPage() {
               >
                 Ir al panel &gt;
               </Link>
-              <form action={logoutAction}>
+              <form action={logoutAction} aria-label="Cerrar sesión activa">
                 <button
                   type="submit"
                   className="hyper-link cursor-pointer font-heavy text-sm tracking-wide sm:text-base"

@@ -7,8 +7,8 @@ const initialState: AuthActionState = {
   error: null,
 };
 
-const INPUT_CLASS =
-  "min-h-12 w-full border border-current bg-transparent px-3.5 py-2.5 font-roman text-base placeholder:opacity-40 disabled:cursor-not-allowed disabled:opacity-50";
+const UNDERLINE_FIELD_CLASS =
+  "underline-field scroll-mt-24 min-h-12 w-full border-0 border-b border-current bg-transparent px-0 py-2.5 font-roman text-base placeholder:opacity-40 disabled:cursor-not-allowed disabled:opacity-50";
 
 export default function LoginForm() {
   const [state, formAction, isPending] = useActionState(
@@ -22,7 +22,7 @@ export default function LoginForm() {
         <div
           role="alert"
           aria-live="polite"
-          className="border border-current px-4 py-3 font-roman text-sm sm:text-base"
+          className="border-b border-current pb-4 font-roman text-sm sm:text-base"
         >
           {state.error}
         </div>
@@ -31,12 +31,12 @@ export default function LoginForm() {
       <form
         action={formAction}
         aria-labelledby="login-heading"
-        className="space-y-6"
+        className="space-y-8"
       >
-        <div>
+        <div className="space-y-1">
           <label
             htmlFor="email"
-            className="mb-2 block font-roman text-sm sm:text-base"
+            className="block font-roman text-sm sm:text-base"
           >
             Correo electrónico
           </label>
@@ -53,14 +53,14 @@ export default function LoginForm() {
             enterKeyHint="next"
             placeholder="tu-correo@ejemplo.com"
             disabled={isPending}
-            className={INPUT_CLASS}
+            className={UNDERLINE_FIELD_CLASS}
           />
         </div>
 
-        <div>
+        <div className="space-y-1">
           <label
             htmlFor="password"
-            className="mb-2 block font-roman text-sm sm:text-base"
+            className="block font-roman text-sm sm:text-base"
           >
             Contraseña
           </label>
@@ -73,7 +73,7 @@ export default function LoginForm() {
             enterKeyHint="done"
             placeholder="••••••••"
             disabled={isPending}
-            className={INPUT_CLASS}
+            className={UNDERLINE_FIELD_CLASS}
           />
         </div>
 
