@@ -39,6 +39,25 @@ export function usePublicShell() {
   return useContext(PublicShellContext);
 }
 
+export function normalizeRoutePathname(
+  rawPathname: string | null | undefined
+): string {
+  if (!rawPathname) {
+    return "/";
+  }
+  const normalized = rawPathname.replace(/^\/\((?:public|admin)\)(?=\/|$)/, "");
+  if (
+    normalized === "" ||
+    normalized === "/" ||
+    normalized === "/index" ||
+    normalized === "/index/" ||
+    normalized === "/index.html"
+  ) {
+    return "/";
+  }
+  return normalized;
+}
+
 function isDirectPostModalPath(path: string): boolean {
   return (
     (path.startsWith("/proyectos/") && path.length > "/proyectos/".length) ||
@@ -70,7 +89,7 @@ function RouteCommitObserver({
 }: {
   onRouteCommit: (routeKey: string, pathname: string) => void;
 }) {
-  const pathname = usePathname();
+  const pathname = normalizeRoutePathname(usePathname());
   const searchParams = useSearchParams();
   const query = searchParams.toString();
   const routeKey = query ? `${pathname}?${query}` : pathname;
@@ -83,7 +102,7 @@ function RouteCommitObserver({
 }
 
 export function PublicShell({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = normalizeRoutePathname(usePathname());
   const router = useRouter();
 
   const [isModalOpen, setModalOpen] = useState(() =>
@@ -98,6 +117,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const navTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const commitRafRef = useRef<number | null>(null);
   const shouldScrollTopRef = useRef(false);
+  const shellRef = useRef<HTMLDivElement | null>(null);
 
   const isHomePage = pathname === "/";
   const isIdeasPage = pathname === "/ideas";
@@ -264,6 +284,12 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
   const activeCustomBg =
     !isInverted && !forcingWhiteBg && isIdeasPage ? customBg : null;
 
+  const themeClass = isInverted
+    ? "theme-inverted"
+    : activeCustomBg
+      ? "theme-custom-bg"
+      : "theme-normal";
+
   useEffect(() => {
     const root = document.documentElement;
     if (isInverted) {
@@ -279,7 +305,17 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       root.classList.remove("canvas-custom-bg");
       root.style.removeProperty("--theme-bg");
     }
-  }, [isInverted, activeCustomBg]);
+
+    const shellEl = shellRef.current;
+    if (shellEl) {
+      shellEl.classList.toggle("theme-inverted", themeClass === "theme-inverted");
+      shellEl.classList.toggle(
+        "theme-custom-bg",
+        themeClass === "theme-custom-bg"
+      );
+      shellEl.classList.toggle("theme-normal", themeClass === "theme-normal");
+    }
+  }, [isInverted, activeCustomBg, themeClass]);
 
   useEffect(() => {
     return () => {
@@ -289,12 +325,6 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       root.style.removeProperty("--theme-bg");
     };
   }, []);
-
-  const themeClass = isInverted
-    ? "theme-inverted"
-    : activeCustomBg
-      ? "theme-custom-bg"
-      : "theme-normal";
 
   const customBgStyle = activeCustomBg
     ? ({ "--theme-bg": activeCustomBg } as CSSProperties)
@@ -319,6 +349,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
         <RouteCommitObserver onRouteCommit={handleRouteCommit} />
       </Suspense>
       <div
+        ref={shellRef}
         inert={isModalOpen || undefined}
         onClickCapture={handleDocumentClick}
         style={customBgStyle}

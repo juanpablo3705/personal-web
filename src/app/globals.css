@@ -83,15 +83,15 @@ html {
     --theme-fg 500ms ease-in-out;
 }
 
-html.canvas-inverted,
-html:has(.public-scope.theme-inverted) {
-  --theme-bg: #0e0e0e;
-  --theme-fg: #fbfbf9;
-}
-
 html:has(.public-scope.theme-normal) {
   --theme-bg: #fbfbf9;
   --theme-fg: #0e0e0e;
+}
+
+html.canvas-inverted:not(.canvas-custom-bg),
+html:has(.public-scope.theme-inverted) {
+  --theme-bg: #0e0e0e;
+  --theme-fg: #fbfbf9;
 }
 
 html.canvas-custom-bg,

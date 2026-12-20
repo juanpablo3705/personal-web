@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { usePublicShell } from "./PublicShell";
+import { normalizeRoutePathname, usePublicShell } from "./PublicShell";
 
 const NAV_LINKS = [
   { href: "/", label: "Perfil" },
@@ -21,10 +21,29 @@ function isCurrentRoute(pathname: string, href: string): boolean {
 }
 
 export function Navbar() {
-  const pathname = usePathname();
+  const pathname = normalizeRoutePathname(usePathname());
   const { pendingPathname, isInverted, isHomeDarkHero } = usePublicShell();
   const headerRef = useRef<HTMLElement | null>(null);
-  const activePathname = pendingPathname ?? pathname;
+  const activePathname = pendingPathname
+    ? normalizeRoutePathname(pendingPathname)
+    : pathname;
+
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) {
+      return;
+    }
+    header.classList.toggle("opacity-0", isHomeDarkHero);
+    header.classList.toggle("pointer-events-none", isHomeDarkHero);
+    header.classList.toggle("opacity-100", !isHomeDarkHero);
+    if (isHomeDarkHero) {
+      header.setAttribute("aria-hidden", "true");
+      header.setAttribute("inert", "");
+    } else {
+      header.removeAttribute("aria-hidden");
+      header.removeAttribute("inert");
+    }
+  }, [isHomeDarkHero]);
 
   // Sincroniza --nav-height con el alto real del header por si el menú envuelve a 2 líneas
   // en pantallas muy angostas o con escala tipográfica alta del sistema operativo.
