@@ -17,7 +17,7 @@ export default function LoginForm() {
   );
 
   return (
-    <>
+    <div className="space-y-8">
       {state?.error && (
         <p
           role="alert"
@@ -87,6 +87,6 @@ export default function LoginForm() {
           </button>
         </div>
       </form>
-    </>
+    </div>
   );
 }

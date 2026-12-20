@@ -16,14 +16,19 @@ export default async function LoginPage() {
         Acceso al portal privado
       </h1>
 
-      <div className="w-full max-w-md space-y-12">
-        {activeEmail && (
-          <div className="space-y-3 font-roman text-sm sm:text-base">
-            <p className="break-words">
-              Sesión activa como{" "}
-              <span className="font-heavy">{activeEmail}</span>.
-            </p>
-            <div className="flex flex-wrap items-center gap-x-8 gap-y-2">
+      {activeEmail ? (
+        <div className="grid w-full grid-cols-1 items-start gap-y-14 md:grid-cols-12 md:gap-x-12 lg:gap-x-20">
+          <div className="space-y-6 md:col-span-4">
+            <div className="space-y-1">
+              <p className="font-roman text-sm opacity-60 sm:text-base">
+                Sesión activa
+              </p>
+              <p className="break-all font-heavy text-sm sm:text-base">
+                {activeEmail}
+              </p>
+            </div>
+
+            <div className="flex flex-col items-start gap-3">
               <Link
                 href="/dashboard"
                 className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
@@ -33,17 +38,23 @@ export default async function LoginPage() {
               <form action={logoutAction} aria-label="Cerrar sesión activa">
                 <button
                   type="submit"
-                  className="hyper-link cursor-pointer font-heavy text-sm tracking-wide sm:text-base"
+                  className="hyper-link cursor-pointer font-roman text-sm sm:text-base"
                 >
                   Cerrar sesión &gt;
                 </button>
               </form>
             </div>
           </div>
-        )}
 
-        <LoginForm />
-      </div>
+          <div className="md:col-span-8">
+            <LoginForm />
+          </div>
+        </div>
+      ) : (
+        <div className="w-full max-w-md">
+          <LoginForm />
+        </div>
+      )}
     </section>
   );
 }

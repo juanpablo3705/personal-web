@@ -31,25 +31,25 @@ export function ContactoForm() {
         <div
           role="status"
           aria-live="polite"
-          className="mb-8 border-b border-current pb-4 text-sm sm:text-base"
+          className="mb-10 space-y-1 text-sm sm:text-base"
         >
           <p className="font-heavy text-sm sm:text-base">
             ¡Correo enviado con éxito!
           </p>
-          <p className="mt-1 font-roman text-sm sm:text-base">
+          <p className="font-roman text-sm italic opacity-75 sm:text-base">
             {state.message}
           </p>
         </div>
       )}
 
       {state.error && (
-        <div
+        <p
           role="alert"
           aria-live="polite"
-          className="mb-8 border-b border-current pb-4 font-roman text-sm sm:text-base"
+          className="mb-10 font-roman text-sm sm:text-base"
         >
-          {state.error}
-        </div>
+          <span className="font-heavy">Error:</span> {state.error}
+        </p>
       )}
 
       <form action={formAction} className="space-y-8" noValidate>
