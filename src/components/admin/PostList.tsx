@@ -146,7 +146,7 @@ export default function PostList({ posts }: PostListProps) {
                 </th>
                 <th
                   scope="col"
-                  className="pb-5 whitespace-nowrap text-right font-roman"
+                  className="pb-5 whitespace-nowrap font-roman"
                 >
                   Acciones
                 </th>
@@ -192,8 +192,8 @@ export default function PostList({ posts }: PostListProps) {
                       <time dateTime={post.created_at}>{formattedDate}</time>
                     </td>
 
-                    <td className="py-3.5 whitespace-nowrap text-right">
-                      <div className="inline-flex items-center justify-end gap-x-7">
+                    <td className="py-3.5 whitespace-nowrap">
+                      <div className="flex items-center gap-x-7">
                         <Link
                           href={`/dashboard/editor?id=${post.id}`}
                           className="hyper-link whitespace-nowrap font-heavy text-sm sm:text-base"
