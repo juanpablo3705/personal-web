@@ -16,9 +16,9 @@ export default async function LoginPage() {
         Acceso al portal privado
       </h1>
 
-      <div className="w-full max-w-md space-y-8">
+      <div className="w-full max-w-md space-y-12">
         {activeEmail && (
-          <div className="space-y-3 border-b border-current pb-6 font-roman text-sm sm:text-base">
+          <div className="space-y-3 font-roman text-sm sm:text-base">
             <p className="break-words">
               Sesión activa como{" "}
               <span className="font-heavy">{activeEmail}</span>.

@@ -20,6 +20,7 @@ import { createClient } from "@/lib/supabase/client";
 type TiptapEditorProps = {
   content: string;
   onChange: (html: string) => void;
+  labelId?: string;
 };
 
 function sanitizeFileName(name: string): string {
@@ -31,7 +32,11 @@ function sanitizeFileName(name: string): string {
     .replace(/-+/g, "-");
 }
 
-export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
+export default function TiptapEditor({
+  content,
+  onChange,
+  labelId = "editor-content-heading",
+}: TiptapEditorProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -64,8 +69,11 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
     content: content || "",
     editorProps: {
       attributes: {
+        role: "textbox",
+        "aria-multiline": "true",
+        "aria-labelledby": labelId,
         class:
-          "min-h-[320px] w-full px-4 py-3 font-roman text-sm leading-relaxed text-[var(--theme-fg)] focus:outline-none sm:text-base [&_p]:mb-3 [&_a]:underline [&_a]:font-heavy [&_img]:my-4 [&_img]:max-w-full [&_img]:h-auto [&_img]:border [&_img]:border-current",
+          "underline-field min-h-[320px] w-full border-0 border-b border-current bg-transparent px-0 py-3 font-editorial-serif editorial-content text-base leading-relaxed text-[var(--theme-fg)] [&_p]:mb-5 [&_a]:font-heavy [&_img]:my-6 [&_img]:max-w-full [&_img]:h-auto [&_ul]:mb-5 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:mb-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:font-heavy [&_h2]:text-base [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:font-heavy [&_h3]:text-base [&_blockquote]:my-5 [&_blockquote]:border-l [&_blockquote]:border-current [&_blockquote]:pl-4 [&_blockquote]:italic",
       },
     },
     onUpdate: ({ editor: currentEditor }) => {
@@ -230,21 +238,25 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
   const isItalic = editor?.isActive("italic") ?? false;
   const isUnderline = editor?.isActive("underline") ?? false;
   const isLink = editor?.isActive("link") ?? false;
+  const showPlaceholder = editor
+    ? editor.isEmpty && !content.includes("<img")
+    : !content;
 
   return (
-    <div className="border border-current bg-transparent">
-      {/* Barra de herramientas superior ultra-minimalista: SOLO 5 botones */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-current bg-transparent p-2">
+    <div className="space-y-4">
+      {/* Barra de herramientas tipográfica sin cajas ni líneas: SOLO 5 acciones */}
+      <div
+        role="toolbar"
+        aria-label="Formato de contenido"
+        className="flex flex-wrap items-center gap-x-6 gap-y-2"
+      >
         <button
           type="button"
           onClick={() => editor?.chain().focus().toggleBold().run()}
           disabled={!editor}
           aria-pressed={isBold}
-          className={`cursor-pointer border border-current px-3 py-1 font-heavy text-xs transition-colors ${
-            isBold
-              ? "bg-[var(--theme-fg)] text-[var(--theme-bg)]"
-              : "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)]"
-          }`}
+          data-active-highlight={isBold ? "true" : undefined}
+          className="hyper-link cursor-pointer font-heavy text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
           Negrita
         </button>
@@ -254,11 +266,8 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           onClick={() => editor?.chain().focus().toggleItalic().run()}
           disabled={!editor}
           aria-pressed={isItalic}
-          className={`cursor-pointer border border-current px-3 py-1 font-roman text-xs italic transition-colors ${
-            isItalic
-              ? "bg-[var(--theme-fg)] text-[var(--theme-bg)]"
-              : "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)]"
-          }`}
+          data-active-highlight={isItalic ? "true" : undefined}
+          className="hyper-link cursor-pointer font-roman text-sm italic disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
           Cursiva
         </button>
@@ -268,13 +277,10 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           onClick={() => editor?.chain().focus().toggleUnderline().run()}
           disabled={!editor}
           aria-pressed={isUnderline}
-          className={`cursor-pointer border border-current px-3 py-1 font-roman text-xs underline transition-colors ${
-            isUnderline
-              ? "bg-[var(--theme-fg)] text-[var(--theme-bg)]"
-              : "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)]"
-          }`}
+          data-active-highlight={isUnderline ? "true" : undefined}
+          className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
-          Subrayado
+          <span className="underline underline-offset-2">Subrayado</span>
         </button>
 
         <button
@@ -282,11 +288,8 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           onClick={handleSetLink}
           disabled={!editor}
           aria-pressed={isLink}
-          className={`cursor-pointer border border-current px-3 py-1 font-roman text-xs transition-colors ${
-            isLink
-              ? "bg-[var(--theme-fg)] text-[var(--theme-bg)]"
-              : "bg-transparent text-[var(--theme-fg)] hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)]"
-          }`}
+          data-active-highlight={isLink ? "true" : undefined}
+          className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
           Enlace
         </button>
@@ -295,9 +298,9 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={!editor || isUploadingImage}
-          className="cursor-pointer border border-current bg-transparent px-3 py-1 font-roman text-xs text-[var(--theme-fg)] transition-colors hover:bg-[var(--theme-fg)] hover:text-[var(--theme-bg)] disabled:cursor-not-allowed disabled:opacity-50"
+          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
         >
-          {isUploadingImage ? "Subiendo imagen..." : "Insertar Imagen"}
+          {isUploadingImage ? "Subiendo imagen..." : "Insertar imagen >"}
         </button>
 
         <input
@@ -312,15 +315,22 @@ export default function TiptapEditor({ content, onChange }: TiptapEditorProps) {
       </div>
 
       {uploadError && (
-        <div
-          role="alert"
-          className="border-b border-current bg-transparent px-3 py-2 font-roman text-xs text-[var(--theme-fg)]"
-        >
-          {uploadError}
-        </div>
+        <p role="alert" className="font-roman text-sm sm:text-base">
+          <span className="font-heavy">Error:</span> {uploadError}
+        </p>
       )}
 
-      <EditorContent editor={editor} />
+      <div className="relative">
+        {showPlaceholder && (
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 left-0 font-roman text-base opacity-40"
+          >
+            Escribe el contenido completo de la publicación...
+          </span>
+        )}
+        <EditorContent editor={editor} />
+      </div>
     </div>
   );
 }

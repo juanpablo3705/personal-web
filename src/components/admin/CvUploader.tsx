@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import {
   uploadCvAction,
   revalidateCvAction,
@@ -21,7 +21,17 @@ const initialState: CvActionState = {
 
 export default function CvUploader() {
   const [state, setState] = useState<CvActionState>(initialState);
+  const [selectedFileName, setSelectedFileName] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  function handleFileChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    setSelectedFileName(file ? file.name : null);
+    if (state.error || state.success) {
+      setState(initialState);
+    }
+  }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -35,6 +45,7 @@ export default function CvUploader() {
         message: null,
         error: "Por favor, selecciona un archivo PDF.",
       });
+      fileInputRef.current?.focus();
       return;
     }
 
@@ -48,6 +59,7 @@ export default function CvUploader() {
         message: null,
         error: "El archivo debe estar en formato PDF (.pdf).",
       });
+      fileInputRef.current?.focus();
       return;
     }
 
@@ -57,13 +69,14 @@ export default function CvUploader() {
         message: null,
         error: "El archivo PDF supera el tamaño máximo permitido (15 MB).",
       });
+      fileInputRef.current?.focus();
       return;
     }
 
     setState(initialState);
 
     startTransition(async () => {
-      // para pdfs > 3.8 mb (límite de server actions / vercel functions), validamos magic bytes antes del upload directo
+      // Para PDFs > 3.8 MB (límite de Server Actions / Vercel Functions), validamos magic bytes antes del upload directo
       if (file.size > SERVER_ACTION_UPLOAD_LIMIT_BYTES) {
         const headerBytes = new Uint8Array(
           await file.slice(0, 16).arrayBuffer()
@@ -103,6 +116,7 @@ export default function CvUploader() {
           message: "CV actualizado correctamente",
           error: null,
         });
+        setSelectedFileName(null);
         form.reset();
         return;
       }
@@ -110,65 +124,83 @@ export default function CvUploader() {
       const result = await uploadCvAction(initialState, formData);
       setState(result);
       if (result.success) {
+        setSelectedFileName(null);
         form.reset();
       }
     });
   }
 
   return (
-    <div className="border border-current p-5 sm:p-6">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <label
-            htmlFor="cv-file-input"
-            className="font-heavy text-sm sm:text-base"
-          >
-            Actualizar CV (PDF)
-          </label>
-          <span className="font-roman text-sm italic opacity-75 sm:text-base">
-            Destino: documents/cv_actual.pdf
-          </span>
-        </div>
+    <form
+      onSubmit={handleSubmit}
+      aria-labelledby="admin-cv-heading"
+      noValidate
+      className="space-y-4"
+    >
+      <div className="space-y-1">
+        <p className="font-heavy text-sm sm:text-base">
+          Documento PDF público
+        </p>
+        <p
+          id="cv-file-hint"
+          className="break-all font-roman text-sm italic opacity-75 sm:text-base"
+        >
+          {selectedFileName
+            ? `Archivo seleccionado: ${selectedFileName}`
+            : "documents/cv_actual.pdf · Máximo 15 MB"}
+        </p>
+      </div>
 
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+      <div className="flex flex-wrap items-center gap-x-8 gap-y-3 pt-1">
+        <div>
           <input
+            ref={fileInputRef}
             id="cv-file-input"
             name="cv"
             type="file"
             accept="application/pdf,.pdf"
-            required
+            aria-describedby="cv-file-hint"
+            aria-invalid={Boolean(state.error) || undefined}
             disabled={isPending}
-            className="min-h-12 w-full flex-1 border border-current bg-transparent px-3 py-2 font-roman text-sm file:mr-4 file:cursor-pointer file:border file:border-current file:bg-transparent file:px-3 file:py-1.5 file:font-heavy file:text-xs file:text-[var(--theme-fg)] hover:file:bg-[var(--theme-fg)] hover:file:text-[var(--theme-bg)] disabled:cursor-not-allowed disabled:opacity-50 sm:text-base sm:file:text-sm"
+            onChange={handleFileChange}
+            className="peer sr-only"
           />
-          <button
-            type="submit"
-            disabled={isPending}
-            className="hyper-link shrink-0 cursor-pointer font-heavy text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+          <label
+            htmlFor="cv-file-input"
+            className="hyper-link cursor-pointer font-roman text-sm peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--theme-fg)] peer-disabled:cursor-not-allowed peer-disabled:opacity-50 sm:text-base"
           >
-            {isPending ? "Subiendo CV..." : "Subir CV >"}
-          </button>
+            {selectedFileName ? "Cambiar PDF >" : "Seleccionar PDF >"}
+          </label>
         </div>
 
-        {state.success && state.message && (
-          <p
-            role="status"
-            aria-live="polite"
-            className="border border-current px-4 py-3 font-roman text-sm sm:text-base"
-          >
-            <span className="font-heavy">Confirmado:</span> {state.message}
-          </p>
-        )}
+        <button
+          type="submit"
+          disabled={isPending}
+          className="hyper-link cursor-pointer font-heavy text-sm tracking-wide disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+        >
+          {isPending ? "Subiendo CV..." : "Actualizar CV >"}
+        </button>
+      </div>
 
-        {state.error && (
-          <p
-            role="alert"
-            aria-live="polite"
-            className="border border-current px-4 py-3 font-roman text-sm sm:text-base"
-          >
-            <span className="font-heavy">Error:</span> {state.error}
-          </p>
-        )}
-      </form>
-    </div>
+      {state.success && state.message && (
+        <p
+          role="status"
+          aria-live="polite"
+          className="pt-1 font-roman text-sm sm:text-base"
+        >
+          <span className="font-heavy">Confirmado:</span> {state.message}
+        </p>
+      )}
+
+      {state.error && (
+        <p
+          role="alert"
+          aria-live="polite"
+          className="pt-1 font-roman text-sm sm:text-base"
+        >
+          <span className="font-heavy">Error:</span> {state.error}
+        </p>
+      )}
+    </form>
   );
 }

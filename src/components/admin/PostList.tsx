@@ -49,123 +49,97 @@ export default function PostList({ posts }: PostListProps) {
 
   if (posts.length === 0) {
     return (
-      <div className="border border-current p-8 font-roman text-sm sm:text-base">
+      <p className="font-roman text-sm italic opacity-75 sm:text-base">
         No hay entradas registradas todavía. Usa los enlaces superiores para
         crear una nueva entrada de blog o un nuevo proyecto.
-      </div>
+      </p>
     );
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-8">
       {errorMessage && (
-        <div
+        <p
           role="alert"
           aria-live="polite"
-          className="border border-current px-4 py-3 font-roman text-sm sm:text-base"
+          className="font-roman text-sm sm:text-base"
         >
-          {errorMessage}
-        </div>
+          <span className="font-heavy">Error:</span> {errorMessage}
+        </p>
       )}
 
-      <div
-        tabIndex={0}
-        role="region"
-        aria-labelledby="posts-table-heading"
-        className="cms-table-wrap"
-      >
-        <table className="cms-table font-roman text-sm sm:text-base">
-          <caption className="sr-only">
-            Listado de publicaciones y proyectos registrados en el CMS
-          </caption>
-          <thead>
-            <tr className="font-heavy text-sm sm:text-base">
-              <th scope="col" className="px-4 py-3.5">
-                Título
-              </th>
-              <th scope="col" className="px-4 py-3.5">
-                Tipo
-              </th>
-              <th scope="col" className="px-4 py-3.5">
-                Estado
-              </th>
-              <th scope="col" className="px-4 py-3.5">
-                Fecha
-              </th>
-              <th scope="col" className="px-4 py-3.5 text-right">
-                Acciones
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {posts.map((post) => {
-              const isRowBusy = isPending && pendingId === post.id;
-              const typeLabel = post.type === "blog" ? "Blog" : "Proyecto";
-              const statusLabel =
-                post.status === "published" ? "Publicado" : "Borrador";
-              const formattedDate = formatBlogDate(post.created_at) || "—";
+      <ul role="list" className="space-y-12 sm:space-y-14">
+        {posts.map((post) => {
+          const isRowBusy = isPending && pendingId === post.id;
+          const typeLabel = post.type === "blog" ? "Blog" : "Proyecto";
+          const isPublished = post.status === "published";
+          const statusLabel = isPublished ? "Publicado" : "Borrador";
+          const formattedDate = formatBlogDate(post.created_at) || "—";
+          const publicPath = `/${post.type === "blog" ? "blog" : "proyectos"}/${post.slug}`;
 
-              return (
-                <tr key={post.id}>
-                  <th scope="row" className="px-4 py-4 font-roman align-top">
-                    <div className="font-heavy text-sm sm:text-base">
+          return (
+            <li key={post.id}>
+              <article>
+                <div className="space-y-1">
+                  <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+                    <h3 className="font-heavy text-sm sm:text-base">
                       {post.title}
-                    </div>
-                    <div className="mt-1 font-roman text-sm opacity-70">
-                      /{post.type === "blog" ? "blog" : "proyectos"}/{post.slug}
-                    </div>
-                  </th>
-                  <td className="px-4 py-4 align-top font-roman">
-                    {typeLabel}
-                  </td>
-                  <td className="px-4 py-4 align-top">
+                    </h3>
+                    <time
+                      dateTime={post.created_at}
+                      className="shrink-0 font-roman text-sm tabular-nums opacity-60 sm:text-base"
+                    >
+                      {formattedDate}
+                    </time>
+                  </div>
+
+                  <p className="break-all font-roman text-sm italic opacity-75 sm:text-base">
+                    {typeLabel} ·{" "}
                     <span
-                      className={`inline-block border border-current px-2 py-0.5 text-xs sm:text-sm ${
-                        post.status === "published"
-                          ? "bg-[var(--theme-fg)] font-heavy text-[var(--theme-bg)]"
-                          : "font-roman"
-                      }`}
+                      className={
+                        isPublished ? "font-heavy not-italic" : undefined
+                      }
                     >
                       {statusLabel}
-                    </span>
-                  </td>
-                  <td className="px-4 py-4 align-top font-roman italic">
-                    {formattedDate}
-                  </td>
-                  <td className="px-4 py-4 align-top text-right">
-                    <div className="inline-flex flex-wrap items-center justify-end gap-x-5 gap-y-2">
-                      <Link
-                        href={`/dashboard/editor?id=${post.id}`}
-                        className="hyper-link font-heavy text-sm sm:text-base"
-                      >
-                        Editar &gt;
-                      </Link>
-                      <button
-                        type="button"
-                        disabled={isRowBusy}
-                        onClick={() => handleToggleStatus(post)}
-                        className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-                      >
-                        {post.status === "published"
-                          ? "Pasar a borrador >"
-                          : "Publicar >"}
-                      </button>
-                      <button
-                        type="button"
-                        disabled={isRowBusy}
-                        onClick={() => handleDelete(post)}
-                        className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
-                      >
-                        Eliminar &gt;
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                    </span>{" "}
+                    · {publicPath}
+                  </p>
+                </div>
+
+                <div className="mt-3.5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                  <Link
+                    href={`/dashboard/editor?id=${post.id}`}
+                    className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+                  >
+                    Editar<span className="sr-only"> {post.title}</span> &gt;
+                  </Link>
+
+                  <button
+                    type="button"
+                    disabled={isRowBusy}
+                    onClick={() => handleToggleStatus(post)}
+                    className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                  >
+                    {post.status === "published"
+                      ? "Pasar a borrador"
+                      : "Publicar"}
+                    <span className="sr-only"> {post.title}</span> &gt;
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={isRowBusy}
+                    onClick={() => handleDelete(post)}
+                    className="hyper-link cursor-pointer font-roman text-sm disabled:cursor-not-allowed disabled:opacity-50 sm:text-base"
+                  >
+                    Eliminar<span className="sr-only"> {post.title}</span> &gt;
+                  </button>
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

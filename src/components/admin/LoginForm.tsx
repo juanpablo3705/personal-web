@@ -19,13 +19,13 @@ export default function LoginForm() {
   return (
     <>
       {state?.error && (
-        <div
+        <p
           role="alert"
           aria-live="polite"
-          className="border-b border-current pb-4 font-roman text-sm sm:text-base"
+          className="font-roman text-sm sm:text-base"
         >
-          {state.error}
-        </div>
+          <span className="font-heavy">Error:</span> {state.error}
+        </p>
       )}
 
       <form
