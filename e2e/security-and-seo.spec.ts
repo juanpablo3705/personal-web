@@ -60,25 +60,26 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
     request,
   }) => {
     const edgeQueries = ["?page=0", "?page=-5", "?page=abc", "?page=9999"];
+    const edgeUrls = ["/proyectos", "/blog"].flatMap((baseRoute) =>
+      edgeQueries.map((query) => `${baseRoute}${query}`)
+    );
 
-    for (const baseRoute of ["/proyectos", "/blog"]) {
-      for (const query of edgeQueries) {
-        const res = await request.get(`${baseRoute}${query}`);
-        expect(
-          res.status(),
-          `${baseRoute}${query} no debe producir error 500`
-        ).toBe(200);
-      }
+    const edgeResponses = await Promise.all(
+      edgeUrls.map(async (url) => ({ url, res: await request.get(url) }))
+    );
+
+    for (const { url, res } of edgeResponses) {
+      expect(res.status(), `${url} no debe producir error 500`).toBe(200);
     }
 
-    const missingBlogRes = await request.get(
-      `/blog/${encodeURIComponent("slug-que-no-existe-jamás")}`
-    );
-    expect(missingBlogRes.status()).toBe(404);
+    const [missingBlogRes, missingProjectRes] = await Promise.all([
+      request.get(`/blog/${encodeURIComponent("slug-que-no-existe-jamás")}`),
+      request.get(
+        `/proyectos/${encodeURIComponent("slug-que-no-existe-jamás")}`
+      ),
+    ]);
 
-    const missingProjectRes = await request.get(
-      `/proyectos/${encodeURIComponent("slug-que-no-existe-jamás")}`
-    );
+    expect(missingBlogRes.status()).toBe(404);
     expect(missingProjectRes.status()).toBe(404);
   });
 

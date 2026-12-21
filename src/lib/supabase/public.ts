@@ -14,13 +14,7 @@ function isPlaceholderCredential(url: URL, anonKey: string): boolean {
   );
 }
 
-/**
- * Crea un cliente Supabase sin cookies ni sesión para lecturas públicas
- * (sitemap.xml, blog/rss.xml). Devuelve `null` si las credenciales faltan,
- * son inválidas o corresponden a placeholders de CI/build para permitir
- * degradación inmediata sin bloquear `next build`.
- */
-export function createPublicSupabaseClient(): SupabaseClient<Database> | null {
+function parseUsableSupabaseConfig(): { url: string; anonKey: string } | null {
   const rawUrl = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const rawAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
@@ -43,7 +37,26 @@ export function createPublicSupabaseClient(): SupabaseClient<Database> | null {
     return null;
   }
 
-  return createClient<Database>(parsedUrl.toString(), rawAnonKey, {
+  return { url: parsedUrl.toString(), anonKey: rawAnonKey };
+}
+
+export function hasUsableSupabaseCredentials(): boolean {
+  return parseUsableSupabaseConfig() !== null;
+}
+
+/**
+ * Crea un cliente Supabase sin cookies ni sesión para lecturas públicas
+ * (sitemap.xml, blog/rss.xml). Devuelve `null` si las credenciales faltan,
+ * son inválidas o corresponden a placeholders de CI/build para permitir
+ * degradación inmediata sin bloquear `next build`.
+ */
+export function createPublicSupabaseClient(): SupabaseClient<Database> | null {
+  const config = parseUsableSupabaseConfig();
+  if (!config) {
+    return null;
+  }
+
+  return createClient<Database>(config.url, config.anonKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

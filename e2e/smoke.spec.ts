@@ -3,6 +3,15 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function waitForPageReady(page: Page) {
   await page.waitForSelector("html.fonts-ready", { timeout: 10_000 });
+  // Esperar a que terminen los fundidos iniciales (body 250ms y main.fade-500 500ms)
+  // antes de medir contraste con Axe para evitar falsos positivos en runners lentos de CI.
+  await expect(page.locator("body")).toHaveCSS("opacity", "1", {
+    timeout: 5_000,
+  });
+  const mainFade = page.locator("main.fade-500");
+  if ((await mainFade.count()) > 0) {
+    await expect(mainFade).toHaveCSS("opacity", "1", { timeout: 5_000 });
+  }
 }
 
 async function assertNoSeriousA11yViolations(
@@ -106,10 +115,13 @@ test.describe("Flujos críticos y accesibilidad (WCAG 2.0/2.1 A/AA)", () => {
 
     // Transición al Momento 2 (Hero 2 blanco + aparición del menú superior)
     await page.keyboard.press("ArrowDown");
-    await page.waitForTimeout(700);
 
     await expect(shell).toHaveClass(/theme-normal/);
+    await expect(shell).toHaveCSS("background-color", "rgb(251, 251, 249)", {
+      timeout: 5_000,
+    });
     await expect(navbar).toHaveClass(/opacity-100/);
+    await expect(navbar).toHaveCSS("opacity", "1", { timeout: 5_000 });
     await expect(
       navbar.locator('a[href="/"]')
     ).toHaveAttribute("data-active-highlight", "true");
