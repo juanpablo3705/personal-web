@@ -355,7 +355,7 @@ describe("attachStepScrollChoreography", () => {
     cleanup();
   });
 
-  it("degrada sin animación cuando prefers-reduced-motion: reduce está activo", () => {
+  it("desactiva el secuestro de scroll cuando prefers-reduced-motion: reduce está activo y mantiene PAGE_SCROLL_TOP_EVENT instantáneo", () => {
     mockMatchMedia(true);
     const onStepStart = vi.fn();
     const onHeroZeroStateChange = vi.fn();
@@ -371,18 +371,31 @@ describe("attachStepScrollChoreography", () => {
       onHeroZeroStateChange,
     });
 
+    // No activa data-at-hero-step ni secuestra rueda/teclado
+    expect(onHeroZeroStateChange).toHaveBeenLastCalledWith(false);
+
+    const wheelEvt = new WheelEvent("wheel", {
+      deltaY: 60,
+      deltaMode: 0,
+      cancelable: true,
+    });
+    window.dispatchEvent(wheelEvt);
+    expect(wheelEvt.defaultPrevented).toBe(false);
+
     const keyEvt = new KeyboardEvent("keydown", {
       key: "PageDown",
       cancelable: true,
     });
     window.dispatchEvent(keyEvt);
+    expect(keyEvt.defaultPrevented).toBe(false);
+    expect(onStepStart).not.toHaveBeenCalled();
 
-    expect(keyEvt.defaultPrevented).toBe(true);
-    expect(onStepStart).toHaveBeenCalledWith(1, expect.anything());
-    // Salto instantáneo sin esperar rAF
-    expect(currentScrollY).toBe(720);
+    // PAGE_SCROLL_TOP_EVENT (clic en enlace activo) regresa instantáneamente a 0 sin rAF
+    setScrollY(720);
+    window.dispatchEvent(new CustomEvent(PAGE_SCROLL_TOP_EVENT));
+    expect(onStepStart).toHaveBeenCalledWith(0, expect.anything());
+    expect(currentScrollY).toBe(0);
     expect(rafQueue).toHaveLength(0);
-    expect(onHeroZeroStateChange).toHaveBeenLastCalledWith(false);
 
     cleanup();
   });

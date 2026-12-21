@@ -174,6 +174,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
     if (!options.onHeroZeroStateChange) return;
     const atHeroZero =
       layout.enabled &&
+      !prefersReducedMotion() &&
       !isAnimating &&
       scrollY <= STEP_BOUNDARY_TOLERANCE_PX;
     if (lastAtHeroZero !== atHeroZero) {
@@ -194,10 +195,13 @@ export function attachStepScrollChoreography<TExtra = undefined>(
     settledStep = clampedIndex;
     options.onStepStart?.(clampedIndex, layout);
 
-    const durationMs = prefersReducedMotion()
+    const reducedMotion = prefersReducedMotion();
+    const durationMs = reducedMotion
       ? 0
       : (stepOptions?.durationMs ?? STEP_ANIMATION_MS);
-    const pauseMs = stepOptions?.pauseMs ?? STEP_SETTLE_PAUSE_MS;
+    const pauseMs = reducedMotion
+      ? 0
+      : (stepOptions?.pauseMs ?? STEP_SETTLE_PAUSE_MS);
 
     if (animFrameId !== null) {
       window.cancelAnimationFrame(animFrameId);
@@ -260,6 +264,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
       performance.now() - lastNativeUpInputAt < NATIVE_UP_INERTIA_WINDOW_MS;
     if (
       layout.enabled &&
+      !prefersReducedMotion() &&
       hadRecentUpInput &&
       prevScrollY > freeBoundaryY + STEP_BOUNDARY_TOLERANCE_PX &&
       scrollY < freeBoundaryY
@@ -306,6 +311,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
     // re-anclar silenciosamente para preservar el encuadre exacto tras redimensionar la ventana.
     if (
       !isAnimating &&
+      !prefersReducedMotion() &&
       layout.enabled &&
       settledStep !== null &&
       settledStep > 0 &&
@@ -337,7 +343,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
     direction: 1 | -1,
     magnitudePx: number
   ): boolean => {
-    if (options.isDisabled()) {
+    if (options.isDisabled() || prefersReducedMotion()) {
       return false;
     }
 
@@ -428,7 +434,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
   };
 
   const handleWheel = (event: WheelEvent) => {
-    if (event.ctrlKey || options.isDisabled()) {
+    if (event.ctrlKey || options.isDisabled() || prefersReducedMotion()) {
       return;
     }
 
@@ -468,7 +474,11 @@ export function attachStepScrollChoreography<TExtra = undefined>(
   };
 
   const handleTouchMove = (event: TouchEvent) => {
-    if (options.isDisabled() || event.touches.length !== 1) {
+    if (
+      options.isDisabled() ||
+      prefersReducedMotion() ||
+      event.touches.length !== 1
+    ) {
       return;
     }
 
@@ -525,6 +535,7 @@ export function attachStepScrollChoreography<TExtra = undefined>(
   const handleKeyDown = (event: KeyboardEvent) => {
     if (
       options.isDisabled() ||
+      prefersReducedMotion() ||
       event.metaKey ||
       event.ctrlKey ||
       event.altKey ||
