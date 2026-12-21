@@ -10,6 +10,7 @@ export const metadata: Metadata = {
 
 export default function ContactoPage() {
   const cvPublicUrl = getCvPublicUrl();
+  const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() || null;
 
   return (
     <section aria-labelledby="contacto-hero" className="-mb-20 pb-20">
@@ -26,12 +27,14 @@ export default function ContactoPage() {
           aria-label="Enlaces directos de contacto"
           className="flex flex-col items-start gap-4 md:col-span-4"
         >
-          <a
-            href="mailto:juanpablo3705@gmail.com"
-            className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
-          >
-            Correo electrónico &gt;
-          </a>
+          {contactEmail && (
+            <a
+              href={`mailto:${contactEmail}`}
+              className="hyper-link font-heavy text-sm tracking-wide sm:text-base"
+            >
+              Correo electrónico &gt;
+            </a>
+          )}
           <a
             href="https://github.com/juanpablo3705"
             target="_blank"

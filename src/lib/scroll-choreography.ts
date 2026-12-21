@@ -69,13 +69,18 @@ export function isInsideVerticallyScrollableChild(
   target: EventTarget | null,
   direction: 1 | -1
 ): boolean {
-  let node = target as HTMLElement | null;
+  let node = target as Node | null;
 
   while (
     node &&
     node !== document.body &&
     node !== document.documentElement
   ) {
+    if (!(node instanceof Element)) {
+      node = node.parentElement;
+      continue;
+    }
+
     const style = window.getComputedStyle(node);
     const overflowY = style.overflowY;
     const canScrollY =

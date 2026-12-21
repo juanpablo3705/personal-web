@@ -63,6 +63,18 @@ function extractFileNameFromUrl(url: string): string {
   }
 }
 
+export function resolveNextSlugOnTitleChange(params: {
+  currentSlug: string;
+  nextTitle: string;
+  isEditingExisting: boolean;
+  isSlugManuallyEdited: boolean;
+}): string {
+  if (params.isEditingExisting || params.isSlugManuallyEdited) {
+    return params.currentSlug;
+  }
+  return generateCleanSlug(params.nextTitle);
+}
+
 export default function PostEditorForm({
   initialPost = null,
   defaultType = "blog",
@@ -72,6 +84,7 @@ export default function PostEditorForm({
     initialActionState
   );
 
+  const isEditingExisting = Boolean(initialPost?.id);
   const type: PostType = initialPost?.type ?? defaultType;
   const [pendingStatus, setPendingStatus] = useState<PostStatus | null>(null);
   const [title, setTitle] = useState<string>(initialPost?.title ?? "");
@@ -89,7 +102,14 @@ export default function PostEditorForm({
   function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const nextTitle = event.target.value;
     setTitle(nextTitle);
-    setSlug(generateCleanSlug(nextTitle));
+    setSlug((currentSlug) =>
+      resolveNextSlugOnTitleChange({
+        currentSlug,
+        nextTitle,
+        isEditingExisting,
+        isSlugManuallyEdited: false,
+      })
+    );
   }
 
   function handleRemoveThumbnail() {
