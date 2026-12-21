@@ -1,11 +1,33 @@
 import type { Metadata, Viewport } from "next";
 import { preload } from "react-dom";
 import { PublicShell } from "@/components/layout/PublicShell";
+import {
+  buildAlternates,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/seo";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Juan Pablo Oyanedel / Proyectos, Blog, Ideas y Contacto",
-  description: "Portafolio de proyectos, blog y perfil profesional.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  alternates: buildAlternates("/"),
+  openGraph: {
+    type: "website",
+    locale: "es_CL",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 export const viewport: Viewport = {

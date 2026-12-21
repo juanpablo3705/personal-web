@@ -1,5 +1,6 @@
 import { HomeHeroChoreography } from "@/components/ui/HomeHeroChoreography";
 import { getCvPublicUrl } from "@/lib/cv";
+import { buildPersonJsonLd, serializeJsonLd } from "@/lib/seo";
 
 type ExperienciaItem = {
   id: string;
@@ -216,6 +217,13 @@ export default function PerfilPage() {
           </a>
         </div>
       </div>
+
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(buildPersonJsonLd()),
+        }}
+      />
     </div>
   );
 }

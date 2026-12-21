@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CatalogPageView } from "@/components/ui/CatalogPageView";
 import { getPublishedCatalogForSlug } from "@/components/ui/post-queries";
+import {
+  buildPostJsonLd,
+  buildPostMetadata,
+  serializeJsonLd,
+} from "@/lib/seo";
 
 type BlogModalLinkPageProps = {
   params: Promise<{ slug: string }>;
@@ -15,9 +20,7 @@ export async function generateMetadata({
   if (!result) {
     return {};
   }
-  return {
-    description: result.targetPost.summary ?? undefined,
-  };
+  return buildPostMetadata(result.targetPost);
 }
 
 export default async function BlogModalLinkPage({
@@ -31,10 +34,18 @@ export default async function BlogModalLinkPage({
   }
 
   return (
-    <CatalogPageView
-      type="blog"
-      catalog={result.catalog}
-      initialActiveSlug={result.targetPost.slug}
-    />
+    <>
+      <CatalogPageView
+        type="blog"
+        catalog={result.catalog}
+        initialActiveSlug={result.targetPost.slug}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: serializeJsonLd(buildPostJsonLd(result.targetPost)),
+        }}
+      />
+    </>
   );
 }

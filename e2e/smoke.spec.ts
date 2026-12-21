@@ -52,6 +52,16 @@ test.describe("Flujos críticos y accesibilidad (WCAG 2.0/2.1 A/AA)", () => {
   test("Perfil (/): hero oscuro inicial sin menú, transición a claro, CV y 0 violaciones Axe", async ({
     page,
   }) => {
+    const cspViolations: string[] = [];
+    page.on("console", (msg) => {
+      if (
+        msg.type() === "error" &&
+        /content security policy/i.test(msg.text())
+      ) {
+        cspViolations.push(msg.text());
+      }
+    });
+
     const response = await page.goto("/", { waitUntil: "domcontentloaded" });
     expect(response?.status()).toBe(200);
 
@@ -64,6 +74,23 @@ test.describe("Flujos críticos y accesibilidad (WCAG 2.0/2.1 A/AA)", () => {
 
     await waitForPageReady(page);
     await assertNoHorizontalOverflow(page);
+
+    await expect(page).toHaveTitle(
+      "Juan Pablo Oyanedel / Proyectos, Blog, Ideas y Contacto"
+    );
+
+    // JSON-LD Person presente, parseable y sin violaciones de CSP
+    const ldJsonText = await page
+      .locator('script[type="application/ld+json"]')
+      .first()
+      .textContent();
+    expect(ldJsonText).toBeTruthy();
+    const parsedLd = JSON.parse(ldJsonText ?? "{}") as { "@type"?: string };
+    expect(parsedLd["@type"]).toBe("Person");
+    await expect(
+      page.locator('link[rel="alternate"][type="application/rss+xml"]')
+    ).toHaveAttribute("href", "https://jpjp.cl/blog/rss.xml");
+    expect(cspViolations).toEqual([]);
 
     const shell = page.locator(".public-scope");
     const navbar = page.locator('header[data-site-navbar="true"]');
@@ -233,5 +260,34 @@ test.describe("Flujos críticos y accesibilidad (WCAG 2.0/2.1 A/AA)", () => {
     ).toBeVisible();
 
     await assertNoSeriousA11yViolations(page, "/login");
+  });
+
+  test("SEO técnico: robots.txt, sitemap.xml y feed /blog/rss.xml válidos", async ({
+    request,
+  }) => {
+    const robotsRes = await request.get("/robots.txt");
+    expect(robotsRes.status()).toBe(200);
+    const robotsText = await robotsRes.text();
+    expect(robotsText).toContain("Disallow: /login");
+    expect(robotsText).toContain("Disallow: /dashboard");
+    expect(robotsText).toContain("Sitemap: https://jpjp.cl/sitemap.xml");
+
+    const sitemapRes = await request.get("/sitemap.xml");
+    expect(sitemapRes.status()).toBe(200);
+    const sitemapXml = await sitemapRes.text();
+    expect(sitemapXml).toContain("<urlset");
+    expect(sitemapXml).toContain("<loc>https://jpjp.cl</loc>");
+    expect(sitemapXml).toContain("<loc>https://jpjp.cl/proyectos</loc>");
+    expect(sitemapXml).toContain("<loc>https://jpjp.cl/blog</loc>");
+    expect(sitemapXml).toContain("<loc>https://jpjp.cl/ideas</loc>");
+    expect(sitemapXml).toContain("<loc>https://jpjp.cl/contacto</loc>");
+
+    const rssRes = await request.get("/blog/rss.xml");
+    expect(rssRes.status()).toBe(200);
+    expect(rssRes.headers()["content-type"]).toContain("application/rss+xml");
+    const rssXml = await rssRes.text();
+    expect(rssXml).toContain('<?xml version="1.0" encoding="UTF-8"?>');
+    expect(rssXml).toContain("<rss version=\"2.0\"");
+    expect(rssXml).toContain("https://jpjp.cl/blog/rss.xml");
   });
 });

@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { ContactoForm } from "@/components/ui/ContactoForm";
 import { PageMiniHero } from "@/components/ui/PageMiniHero";
 import { getCvPublicUrl } from "@/lib/cv";
+import { buildSectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  description:
-    "Formulario de contacto y enlaces directos para proyectos y colaboraciones.",
-};
+export const metadata: Metadata = buildSectionMetadata(
+  "/contacto",
+  "Formulario de contacto y enlaces directos para proyectos y colaboraciones."
+);
 
 export default function ContactoPage() {
   const cvPublicUrl = getCvPublicUrl();

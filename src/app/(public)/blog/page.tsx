@@ -4,11 +4,12 @@ import {
   getPublishedPostsPaginated,
   parsePageParam,
 } from "@/components/ui/post-queries";
+import { BLOG_DESCRIPTION, buildSectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  description:
-    "Notas, ensayos y apuntes sobre programación, sistemas y diseño.",
-};
+export const metadata: Metadata = buildSectionMetadata(
+  "/blog",
+  BLOG_DESCRIPTION
+);
 
 type BlogPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;

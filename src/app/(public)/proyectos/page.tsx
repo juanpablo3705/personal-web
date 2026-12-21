@@ -4,11 +4,12 @@ import {
   getPublishedPostsPaginated,
   parsePageParam,
 } from "@/components/ui/post-queries";
+import { buildSectionMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  description:
-    "Selección de proyectos de software, arquitectura e interfaces digitales.",
-};
+export const metadata: Metadata = buildSectionMetadata(
+  "/proyectos",
+  "Selección de proyectos de software, arquitectura e interfaces digitales."
+);
 
 type ProyectosPageProps = {
   searchParams: Promise<{ page?: string | string[] }>;
