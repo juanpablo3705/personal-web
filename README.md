@@ -18,7 +18,7 @@ El sitio público se organiza en cinco secciones bajo una barra de navegación p
 
 * **Perfil (`/`):** Página principal con presentación profesional, currículum vitae en grilla de dos columnas y enlace de descarga directa del CV en PDF desde Supabase Storage. Su entrada se articula en tres etapas controladas de scroll con transición de fondo oscuro a claro y revelación sincronizada del menú superior.
 * **Proyectos (`/proyectos`):** Catálogo paginado de proyectos (`20` entradas por página, grilla de hasta 3 columnas) con visualización en modal superpuesto precargado en memoria, navegación secuencial (`Anterior` / `Siguiente`), enlace canónico copiable al portapapeles y rutas directas por `slug` (`/proyectos/[slug]`) que abren el modal correspondiente sobre el catálogo sin páginas de detalle independientes.
-* **Blog (`/blog`):** Listado cronológico paginado de publicaciones (`20` entradas por página) construido sobre el mismo sistema de lectura modal, sincronización de URL vía `history.replaceState` y acceso directo por `slug` (`/blog/[slug]`).
+* **Blog (`/blog`):** Listado cronológico paginado de publicaciones (`20` entradas por página) construido sobre el mismo sistema de lectura modal, sincronización de URL vía `history.replaceState`, acceso directo por `slug` (`/blog/[slug]`) y feed RSS 2.0 (`/blog/rss.xml`).
 * **Ideas (`/ideas`):** Sección estática con contenido multimedia embebido externo (Bandcamp, SoundCloud e Instagram) y transiciones reversibles de color de fondo controladas según la posición de cada bloque en el viewport.
 * **Contacto (`/contacto`):** Página de contacto con enlaces directos (correo electrónico, GitHub y descarga de CV) y formulario transaccional enviado mediante Server Actions y Resend, con centrado vertical adaptativo al viewport, validación en servidor y protección anti-spam.
 
@@ -30,7 +30,15 @@ Las transiciones de entrada de todas las secciones utilizan un controlador propi
 
 El proyecto incluye un gestor de contenidos privado oculto de la navegación pública, servido con cabeceras `noindex, nofollow` y `Cache-Control: private, no-store`. El acceso está restringido al propietario mediante el proxy de rutas de Next.js 16, verificación de sesión e identidad en servidor (`supabase.auth.getUser()` con política *fail-closed*) y políticas Row Level Security (RLS) en PostgreSQL y Supabase Storage, bloqueando además la enumeración pública de archivos.
 
-Desde el panel privado se administran borradores y publicaciones de **Proyectos** y **Blog**, edición de contenido enriquecido con TipTap, generación automática de `slug`, carga de miniaturas e imágenes intercaladas (con limpieza automática de archivos huérfanos en Storage) y actualización directa del currículum en PDF. Todas las entradas y mutaciones pasan por validación de esquemas con Zod v4, inspección binaria de cabeceras (*magic bytes*) para imágenes y PDFs, sanitización HTML basada en lista blanca (`sanitize-html`) tanto al guardar como al renderizar, limitación de tasa en login y contacto, campo *honeypot* y cabeceras HTTP de seguridad (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Cross-Origin-Resource-Policy`, `Permissions-Policy` y `Referrer-Policy`).
+Desde el panel privado se administran borradores y publicaciones de **Proyectos** y **Blog**, edición de contenido enriquecido con TipTap, generación automática de `slug` (congelado al editar entradas existentes para preservar enlaces ya compartidos), carga de miniaturas e imágenes intercaladas (con limpieza automática de archivos huérfanos en Storage) y actualización directa del currículum en PDF. Todas las entradas y mutaciones pasan por validación de esquemas con Zod v4, inspección binaria de cabeceras (*magic bytes*) para imágenes y PDFs, sanitización HTML basada en lista blanca (`sanitize-html`) tanto al guardar como al renderizar, limitación de tasa en login y contacto, campo *honeypot* y cabeceras HTTP de seguridad (`Content-Security-Policy`, `Strict-Transport-Security`, `X-Frame-Options`, `X-Content-Type-Options`, `Cross-Origin-Resource-Policy`, `Permissions-Policy` y `Referrer-Policy`).
+
+---
+
+### SEO Técnico, Rendimiento y Calidad (QA)
+
+* **SEO y sindicación:** Configuración de `metadataBase` (`https://jpjp.cl`), enlaces canónicos por ruta, metadatos Open Graph y Twitter Cards dinámicos por `slug`, archivo `robots.txt` generado en servidor bloqueando áreas privadas, `sitemap.xml` dinámico con revalidación periódica y degradación segura en entornos CI, datos estructurados JSON-LD (`Person`, `BlogPosting` y `CreativeWork` con serialización escapada frente a XSS) y feed RSS 2.0 en `/blog/rss.xml`.
+* **Rendimiento y aislamiento de bundles:** Prerenderizado estático en `/`, `/ideas` y `/contacto`, aislamiento completo de los chunks del CMS y del editor enriquecido respecto a las rutas públicas, precarga de fuentes locales y optimización de imágenes nativas (`loading="lazy"`, `decoding="async"`, priorización de portada inicial y preservación de dimensiones para prevenir saltos de diseño).
+* **Pruebas automatizadas e integración continua:** Suite de pruebas unitarias y de servidor con Vitest, pruebas de componentes con Testing Library (`happy-dom`), reporte de cobertura V8 y pruebas E2E en escritorio y móvil con Playwright + `@axe-core/playwright` (flujos de navegación, coreografía de scroll y `prefers-reduced-motion`, cabeceras HTTP, rutas límite, consola limpia sin violaciones de CSP ni advertencias de precarga, invariantes CSS y auditoría WCAG 2.0/2.1 A/AA), integradas en un pipeline de GitHub Actions (`quality` y `e2e`).
 
 ---
 
@@ -46,6 +54,7 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 * **Validación y Sanitización:** Zod v4 y `sanitize-html`
 * **Correo Transaccional:** Resend (dominio verificado `jpjp.cl`)
 * **Tipografía:** Familia sans-serif auto-alojada localmente en WOFF con control pre-pintado (`fonts-ready`)
+* **Pruebas y CI:** Vitest, Testing Library (`happy-dom`), Playwright, `@axe-core/playwright` y GitHub Actions
 * **Infraestructura y Despliegue:** Vercel
 
 ---
