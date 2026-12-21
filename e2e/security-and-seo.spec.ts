@@ -129,6 +129,7 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
   }) => {
     const expectedOrigin = new URL(baseURL ?? "http://127.0.0.1:3100").origin;
     const consoleErrors: string[] = [];
+    const preloadWarnings: string[] = [];
     const pageErrors: string[] = [];
     const cspViolations: string[] = [];
 
@@ -147,6 +148,13 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
     });
 
     page.on("console", (msg) => {
+      if (
+        msg.type() === "warning" &&
+        /preloaded using link preload but not used/i.test(msg.text())
+      ) {
+        preloadWarnings.push(msg.text());
+        return;
+      }
       if (msg.type() !== "error") return;
       const locUrl = msg.location().url;
       const isThirdPartyEmbed =
@@ -190,6 +198,7 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
     }
 
     expect(cspViolations, "Violaciones de CSP detectadas").toEqual([]);
+    expect(preloadWarnings, "Advertencias de preload no utilizado").toEqual([]);
     expect(pageErrors, "Errores no controlados de página").toEqual([]);
     expect(consoleErrors, "Errores de consola en rutas propias").toEqual([]);
   });

@@ -6,7 +6,7 @@ export const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/avif",
 ]);
 
-export const ALLOWED_IMAGE_EXTENSIONS = new Set([
+const ALLOWED_IMAGE_EXTENSIONS = new Set([
   "jpg",
   "jpeg",
   "png",

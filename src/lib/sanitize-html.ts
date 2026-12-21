@@ -19,11 +19,13 @@ const ALLOWED_TAGS = [
   "img",
 ];
 
+const POSITIVE_INTEGER_ATTR_REGEX = /^[1-9]\d{0,4}$/;
+
 const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
   allowedTags: ALLOWED_TAGS,
   allowedAttributes: {
     a: ["href", "target", "rel"],
-    img: ["src", "alt"],
+    img: ["src", "alt", "width", "height", "loading", "decoding"],
   },
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowedSchemesByTag: {
@@ -45,6 +47,31 @@ const SANITIZE_OPTIONS: sanitizeHtml.IOptions = {
       }
       return {
         tagName: "a",
+        attribs: nextAttribs,
+      };
+    },
+    img: (_tagName, attribs) => {
+      const nextAttribs: Record<string, string> = {};
+      if (attribs.src) {
+        nextAttribs.src = attribs.src;
+      }
+      nextAttribs.alt = attribs.alt ?? "";
+
+      const width = attribs.width?.trim();
+      if (width && POSITIVE_INTEGER_ATTR_REGEX.test(width)) {
+        nextAttribs.width = width;
+      }
+
+      const height = attribs.height?.trim();
+      if (height && POSITIVE_INTEGER_ATTR_REGEX.test(height)) {
+        nextAttribs.height = height;
+      }
+
+      nextAttribs.loading = "lazy";
+      nextAttribs.decoding = "async";
+
+      return {
+        tagName: "img",
         attribs: nextAttribs,
       };
     },

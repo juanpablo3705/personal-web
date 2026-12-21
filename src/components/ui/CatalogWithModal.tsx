@@ -185,7 +185,7 @@ export function ProyectosCatalogSection({
                     alt={project.title}
                     className="h-full w-full object-cover"
                     fetchPriority={index === 0 ? "high" : undefined}
-                    loading={index < 3 ? undefined : "lazy"}
+                    loading={index < 3 ? "eager" : "lazy"}
                     decoding="async"
                   />
                 ) : (

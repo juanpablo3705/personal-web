@@ -3,19 +3,19 @@ import type { Post } from "@/lib/types/database";
 
 export const SITE_URL = "https://jpjp.cl";
 export const SITE_NAME = "Juan Pablo Oyanedel";
-export const SITE_AUTHOR_NAME = "Juan Pablo Oyanedel";
+const SITE_AUTHOR_NAME = "Juan Pablo Oyanedel";
 export const SITE_TITLE =
   "Juan Pablo Oyanedel / Proyectos, Blog, Ideas y Contacto";
 export const SITE_DESCRIPTION =
   "Portafolio de proyectos, blog y perfil profesional.";
 
-export const RSS_FEED_PATH = "/blog/rss.xml";
+const RSS_FEED_PATH = "/blog/rss.xml";
 export const RSS_FEED_URL = `${SITE_URL}${RSS_FEED_PATH}`;
-export const RSS_FEED_TITLE = "Blog — Juan Pablo Oyanedel (RSS)";
+const RSS_FEED_TITLE = "Blog — Juan Pablo Oyanedel (RSS)";
 export const BLOG_DESCRIPTION =
   "Notas, ensayos y apuntes sobre programación, sistemas y diseño.";
 
-export const RSS_ALTERNATE_TYPES: NonNullable<
+const RSS_ALTERNATE_TYPES: NonNullable<
   NonNullable<Metadata["alternates"]>["types"]
 > = {
   "application/rss+xml": [
@@ -59,7 +59,7 @@ export function buildSectionMetadata(
   };
 }
 
-export function resolveSafeAbsoluteMediaUrl(
+function resolveSafeAbsoluteMediaUrl(
   rawUrl: string | null | undefined
 ): string | null {
   const trimmed = rawUrl?.trim();
@@ -82,7 +82,7 @@ export function resolveSafeAbsoluteMediaUrl(
   }
 }
 
-export function getPostCanonicalPath(
+function getPostCanonicalPath(
   type: Post["type"],
   slug: string
 ): string {

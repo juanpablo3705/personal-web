@@ -318,6 +318,9 @@ export default function PostEditorForm({
               <img
                 src={thumbnailUrl}
                 alt="Vista previa de portada"
+                width={80}
+                height={80}
+                decoding="async"
                 className="h-20 w-20 shrink-0 object-cover"
               />
 

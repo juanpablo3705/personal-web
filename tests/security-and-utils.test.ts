@@ -27,16 +27,21 @@ function makePost(overrides: Partial<Post> & { id: string; slug: string; title: 
 }
 
 describe("sanitizePostHtml", () => {
-  it("preserva HTML editorial permitido y fuerza rel seguro en enlaces externos", () => {
+  it("preserva HTML editorial permitido, fuerza rel seguro en enlaces externos e inyecta lazy/async en imágenes", () => {
     const html =
-      '<h2>Subtítulo</h2><p>Texto <strong>fuerte</strong> y <em>cursiva</em> con <a href="https://jpjp.cl" target="_blank">enlace</a>.</p><img src="https://example.com/foto.webp" alt="Foto">';
+      '<h2>Subtítulo</h2><p>Texto <strong>fuerte</strong> y <em>cursiva</em> con <a href="https://jpjp.cl" target="_blank">enlace</a>.</p><img src="https://example.com/foto.webp" alt="Foto" width="1200" height="800"><img src="https://example.com/otra.png" width="100%" height="auto">';
     const cleaned = sanitizePostHtml(html);
 
     expect(cleaned).toContain("<h2>Subtítulo</h2>");
     expect(cleaned).toContain("<strong>fuerte</strong>");
     expect(cleaned).toContain("<em>cursiva</em>");
     expect(cleaned).toContain('rel="noopener noreferrer"');
-    expect(cleaned).toContain('<img src="https://example.com/foto.webp" alt="Foto" />');
+    expect(cleaned).toContain(
+      '<img src="https://example.com/foto.webp" alt="Foto" width="1200" height="800" loading="lazy" decoding="async" />'
+    );
+    expect(cleaned).toContain(
+      '<img src="https://example.com/otra.png" alt="" loading="lazy" decoding="async" />'
+    );
   });
 
   it("descarta scripts, iframes, eventos inline y esquemas peligrosos", () => {
