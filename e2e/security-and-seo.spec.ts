@@ -31,6 +31,7 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
     expect(homeHeaders["referrer-policy"]).toBe(
       "strict-origin-when-cross-origin"
     );
+    expect(homeHeaders["cross-origin-resource-policy"]).toBe("same-origin");
     expect(homeHeaders["x-powered-by"]).toBeUndefined();
 
     const loginRes = await request.get("/login");
@@ -122,6 +123,153 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
     expect(rssBody).toContain(
       'href="https://jpjp.cl/blog/rss.xml" rel="self" type="application/rss+xml"'
     );
+  });
+
+  test("Favicons y Web App Manifest: HTTP 200, CORP cross-origin y etiquetas <link> sin duplicados", async ({
+    request,
+    page,
+  }) => {
+    const iconAssets: ReadonlyArray<{
+      path: string;
+      contentTypePattern: RegExp;
+    }> = [
+      { path: "/favicon.ico", contentTypePattern: /image\/(x-icon|vnd\.microsoft\.icon)/i },
+      { path: "/favicon-16x16.png", contentTypePattern: /image\/png/i },
+      { path: "/favicon-32x32.png", contentTypePattern: /image\/png/i },
+      { path: "/favicon-48x48.png", contentTypePattern: /image\/png/i },
+      { path: "/apple-icon.png", contentTypePattern: /image\/png/i },
+      { path: "/icon-192.png", contentTypePattern: /image\/png/i },
+      { path: "/icon-512.png", contentTypePattern: /image\/png/i },
+      { path: "/icon.svg", contentTypePattern: /image\/svg\+xml/i },
+      {
+        path: "/manifest.webmanifest",
+        contentTypePattern: /application\/(manifest\+)?json/i,
+      },
+    ];
+
+    const assetResponses = await Promise.all(
+      iconAssets.map(async (asset) => ({
+        ...asset,
+        res: await request.get(asset.path),
+      }))
+    );
+
+    for (const { path: assetPath, contentTypePattern, res } of assetResponses) {
+      expect(res.status(), `HTTP 200 en ${assetPath}`).toBe(200);
+      expect(res.headers()["content-type"], `Content-Type en ${assetPath}`).toMatch(
+        contentTypePattern
+      );
+      expect(
+        res.headers()["cross-origin-resource-policy"],
+        `CORP cross-origin en ${assetPath}`
+      ).toBe("cross-origin");
+    }
+
+    const manifestRes = assetResponses.find(
+      (item) => item.path === "/manifest.webmanifest"
+    )?.res;
+    const manifestJson = (await manifestRes?.json()) as {
+      start_url?: string;
+      display?: string;
+      background_color?: string;
+      theme_color?: string;
+      icons?: Array<{ src: string; sizes: string }>;
+    };
+    expect(manifestJson.start_url).toBe("/");
+    expect(manifestJson.display).toBe("browser");
+    expect(manifestJson.background_color).toBe("#fbfbf9");
+    expect(manifestJson.theme_color).toBe("#0e0e0e");
+    expect(manifestJson.icons?.map((i) => i.sizes)).toEqual([
+      "192x192",
+      "512x512",
+      "any",
+    ]);
+
+    // Verificar etiquetas <link> en /, /contacto y 404 sin duplicados
+    for (const route of ["/", "/contacto", "/ruta-inexistente-favicon-check"]) {
+      const response = await page.goto(route, { waitUntil: "domcontentloaded" });
+      if (route === "/ruta-inexistente-favicon-check") {
+        expect(response?.status()).toBe(404);
+      } else {
+        expect(response?.status()).toBe(200);
+      }
+
+      const iconLinks = await page.evaluate(() => {
+        const readLinks = (selector: string) =>
+          Array.from(document.querySelectorAll<HTMLLinkElement>(selector)).map(
+            (el) => ({
+              rel: el.getAttribute("rel"),
+              href: el.getAttribute("href"),
+              sizes: el.getAttribute("sizes"),
+              type: el.getAttribute("type"),
+            })
+          );
+
+        return {
+          shortcut: readLinks('link[rel="shortcut icon"]'),
+          icons: readLinks('link[rel="icon"]'),
+          apple: readLinks('link[rel="apple-touch-icon"]'),
+          manifest: readLinks('link[rel="manifest"]'),
+        };
+      });
+
+      expect(iconLinks.shortcut, `shortcut icon en ${route}`).toEqual([
+        {
+          rel: "shortcut icon",
+          href: "/favicon.ico?v=jpjp",
+          sizes: null,
+          type: "image/x-icon",
+        },
+      ]);
+      expect(iconLinks.icons, `icon links sin duplicados en ${route}`).toEqual([
+        {
+          rel: "icon",
+          href: "/favicon.ico?v=jpjp",
+          sizes: "any",
+          type: "image/x-icon",
+        },
+        {
+          rel: "icon",
+          href: "/favicon-16x16.png?v=jpjp",
+          sizes: "16x16",
+          type: "image/png",
+        },
+        {
+          rel: "icon",
+          href: "/favicon-32x32.png?v=jpjp",
+          sizes: "32x32",
+          type: "image/png",
+        },
+        {
+          rel: "icon",
+          href: "/favicon-48x48.png?v=jpjp",
+          sizes: "48x48",
+          type: "image/png",
+        },
+        {
+          rel: "icon",
+          href: "/icon.svg?v=jpjp",
+          sizes: "any",
+          type: "image/svg+xml",
+        },
+      ]);
+      expect(iconLinks.apple, `apple-touch-icon en ${route}`).toEqual([
+        {
+          rel: "apple-touch-icon",
+          href: "/apple-icon.png?v=jpjp",
+          sizes: "180x180",
+          type: "image/png",
+        },
+      ]);
+      expect(iconLinks.manifest, `manifest único en ${route}`).toEqual([
+        {
+          rel: "manifest",
+          href: "/manifest.webmanifest",
+          sizes: null,
+          type: null,
+        },
+      ]);
+    }
   });
 
   test("Consola limpia y 0 violaciones de CSP en todas las rutas clave", async ({

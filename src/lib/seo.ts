@@ -9,6 +9,46 @@ export const SITE_TITLE =
 export const SITE_DESCRIPTION =
   "Portafolio de proyectos, blog y perfil profesional.";
 
+export const ICON_CACHE_VERSION = "v=jpjp";
+
+export const SITE_ICONS = {
+  shortcut: [{ url: `/favicon.ico?${ICON_CACHE_VERSION}`, type: "image/x-icon" }],
+  icon: [
+    {
+      url: `/favicon.ico?${ICON_CACHE_VERSION}`,
+      sizes: "any",
+      type: "image/x-icon",
+    },
+    {
+      url: `/favicon-16x16.png?${ICON_CACHE_VERSION}`,
+      sizes: "16x16",
+      type: "image/png",
+    },
+    {
+      url: `/favicon-32x32.png?${ICON_CACHE_VERSION}`,
+      sizes: "32x32",
+      type: "image/png",
+    },
+    {
+      url: `/favicon-48x48.png?${ICON_CACHE_VERSION}`,
+      sizes: "48x48",
+      type: "image/png",
+    },
+    {
+      url: `/icon.svg?${ICON_CACHE_VERSION}`,
+      sizes: "any",
+      type: "image/svg+xml",
+    },
+  ],
+  apple: [
+    {
+      url: `/apple-icon.png?${ICON_CACHE_VERSION}`,
+      sizes: "180x180",
+      type: "image/png",
+    },
+  ],
+} satisfies NonNullable<Metadata["icons"]>;
+
 const RSS_FEED_PATH = "/blog/rss.xml";
 export const RSS_FEED_URL = `${SITE_URL}${RSS_FEED_PATH}`;
 const RSS_FEED_TITLE = "Blog — Juan Pablo Oyanedel (RSS)";

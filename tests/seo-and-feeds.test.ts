@@ -1,3 +1,5 @@
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Post } from "@/lib/types/database";
 
@@ -20,6 +22,7 @@ vi.mock("@/components/ui/post-queries", () => ({
 import { generateMetadata as generateBlogPostMetadata } from "@/app/(public)/blog/[slug]/page";
 import { generateMetadata as generateProjectPostMetadata } from "@/app/(public)/proyectos/[slug]/page";
 import { GET as getBlogRss } from "@/app/blog/rss.xml/route";
+import manifest from "@/app/manifest";
 import robots from "@/app/robots";
 import sitemap, { getStaticSitemapEntries } from "@/app/sitemap";
 import {
@@ -29,9 +32,11 @@ import {
   buildPostMetadata,
   escapeXml,
   formatRssDate,
+  ICON_CACHE_VERSION,
   RSS_FEED_URL,
   serializeJsonLd,
   SITE_DESCRIPTION,
+  SITE_ICONS,
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/seo";
@@ -371,5 +376,118 @@ describe("createPublicSupabaseClient (detección de placeholders y credenciales 
     vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon-key-de-prueba");
     const client = actualPublic.createPublicSupabaseClient();
     expect(client).not.toBeNull();
+  });
+});
+
+describe("Favicons oficiales, integridad binaria y manifest.ts", () => {
+  it("declara metadatos completos de íconos con cache-busting y sin duplicado en src/app/favicon.ico", () => {
+    expect(existsSync(path.join(process.cwd(), "src/app/favicon.ico"))).toBe(
+      false
+    );
+
+    expect(SITE_ICONS.shortcut).toEqual([
+      { url: `/favicon.ico?${ICON_CACHE_VERSION}`, type: "image/x-icon" },
+    ]);
+    expect(SITE_ICONS.icon.map((item) => item.sizes)).toEqual([
+      "any",
+      "16x16",
+      "32x32",
+      "48x48",
+      "any",
+    ]);
+    expect(SITE_ICONS.icon.at(-1)).toEqual({
+      url: `/icon.svg?${ICON_CACHE_VERSION}`,
+      sizes: "any",
+      type: "image/svg+xml",
+    });
+    expect(SITE_ICONS.apple).toEqual([
+      {
+        url: `/apple-icon.png?${ICON_CACHE_VERSION}`,
+        sizes: "180x180",
+        type: "image/png",
+      },
+    ]);
+  });
+
+  it("manifest.ts devuelve metadatos de marca e íconos 192, 512 y SVG con display browser", () => {
+    const result = manifest();
+
+    expect(result.start_url).toBe("/");
+    expect(result.display).toBe("browser");
+    expect(result.background_color).toBe("#fbfbf9");
+    expect(result.theme_color).toBe("#0e0e0e");
+    expect(result.icons).toEqual([
+      {
+        src: `/icon-192.png?${ICON_CACHE_VERSION}`,
+        sizes: "192x192",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: `/icon-512.png?${ICON_CACHE_VERSION}`,
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "any",
+      },
+      {
+        src: `/icon.svg?${ICON_CACHE_VERSION}`,
+        sizes: "any",
+        type: "image/svg+xml",
+        purpose: "any",
+      },
+    ]);
+  });
+
+  it("verifica la integridad binaria de favicon.ico (16/32/48 BMP planes=1), PNGs y SVG en public/", () => {
+    const publicDir = path.join(process.cwd(), "public");
+
+    // Multi-res ICO con 3 entradas BMP 32-bit (planes=1)
+    const icoBuf = readFileSync(path.join(publicDir, "favicon.ico"));
+    expect(icoBuf.readUInt16LE(0)).toBe(0);
+    expect(icoBuf.readUInt16LE(2)).toBe(1);
+    const entryCount = icoBuf.readUInt16LE(4);
+    expect(entryCount).toBe(3);
+
+    const icoSizes: number[] = [];
+    for (let i = 0; i < entryCount; i++) {
+      const offset = 6 + i * 16;
+      const width = icoBuf.readUInt8(offset);
+      const height = icoBuf.readUInt8(offset + 1);
+      const planes = icoBuf.readUInt16LE(offset + 4);
+      const bpp = icoBuf.readUInt16LE(offset + 6);
+      const imageOffset = icoBuf.readUInt32LE(offset + 12);
+
+      expect(width).toBe(height);
+      expect(planes).toBe(1);
+      expect(bpp).toBe(32);
+      // BITMAPINFOHEADER estándar de 40 bytes (BMP 32-bit, no PNG embebido)
+      expect(icoBuf.readUInt32LE(imageOffset)).toBe(40);
+      icoSizes.push(width);
+    }
+    expect(icoSizes).toEqual([16, 32, 48]);
+
+    // PNGs exactos leídos desde la cabecera IHDR
+    const expectedPngs: ReadonlyArray<readonly [string, number]> = [
+      ["favicon-16x16.png", 16],
+      ["favicon-32x32.png", 32],
+      ["favicon-48x48.png", 48],
+      ["apple-icon.png", 180],
+      ["icon-192.png", 192],
+      ["icon-512.png", 512],
+    ];
+
+    for (const [filename, expectedSize] of expectedPngs) {
+      const pngBuf = readFileSync(path.join(publicDir, filename));
+      expect(pngBuf.subarray(0, 8)).toEqual(
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+      );
+      expect(pngBuf.readUInt32BE(16)).toBe(expectedSize);
+      expect(pngBuf.readUInt32BE(20)).toBe(expectedSize);
+    }
+
+    const svgText = readFileSync(path.join(publicDir, "icon.svg"), "utf-8");
+    expect(svgText).toContain('viewBox="0 0 64 64"');
+    expect(svgText).toContain("#fbfbf9");
+    expect(svgText).toContain("#0e0e0e");
   });
 });

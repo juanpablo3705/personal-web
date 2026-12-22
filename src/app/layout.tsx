@@ -4,6 +4,7 @@ import { PublicShell } from "@/components/layout/PublicShell";
 import {
   buildAlternates,
   SITE_DESCRIPTION,
+  SITE_ICONS,
   SITE_NAME,
   SITE_TITLE,
   SITE_URL,
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
+  icons: SITE_ICONS,
   alternates: buildAlternates("/"),
   openGraph: {
     type: "website",

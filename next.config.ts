@@ -42,6 +42,25 @@ const adminNoCacheHeaders = [
   },
 ];
 
+const publicIconPaths = [
+  "/favicon.ico",
+  "/favicon-16x16.png",
+  "/favicon-32x32.png",
+  "/favicon-48x48.png",
+  "/apple-icon.png",
+  "/icon-192.png",
+  "/icon-512.png",
+  "/icon.svg",
+  "/manifest.webmanifest",
+] as const;
+
+const crossOriginResourceHeaders = [
+  {
+    key: "Cross-Origin-Resource-Policy",
+    value: "cross-origin",
+  },
+];
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   experimental: {
@@ -109,6 +128,10 @@ const nextConfig: NextConfig = {
         source: "/dashboard/:path*",
         headers: adminNoCacheHeaders,
       },
+      ...publicIconPaths.map((source) => ({
+        source,
+        headers: crossOriginResourceHeaders,
+      })),
     ];
   },
 };
