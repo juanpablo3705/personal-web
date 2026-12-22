@@ -61,4 +61,4 @@ Desde el panel privado se administran borradores y publicaciones de **Proyectos*
 
 ### Créditos y Autoría
 
-* **Diseño y Desarrollo:** Juan Pablo Oyanedel ([github.com/juanpablo3705](https://github.com/juanpablo3705)) ([jpjp.cl](https://jpjp.cl))
+* **Diseño y Desarrollo:** Juan Pablo Oyanedel ([jpjp.cl](https://jpjp.cl))
