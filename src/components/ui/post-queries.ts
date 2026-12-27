@@ -1,7 +1,6 @@
 import { cache } from "react";
 import { sanitizePostHtml } from "@/lib/sanitize-html";
-import { hasUsableSupabaseCredentials } from "@/lib/supabase/public";
-import { createClient } from "@/lib/supabase/server";
+import { createPublicSupabaseClient } from "@/lib/supabase/public";
 import type { Post, PostType } from "@/lib/types/database";
 import type { AdjacentPostLink } from "./post-neighbors";
 
@@ -51,7 +50,8 @@ export async function getPublishedPostsPaginated(
   page: number,
   pageSize: number = POSTS_PER_PAGE
 ): Promise<PaginatedPostsResult> {
-  if (!hasUsableSupabaseCredentials()) {
+  const supabase = createPublicSupabaseClient();
+  if (!supabase) {
     return {
       posts: [],
       totalCount: 0,
@@ -65,8 +65,6 @@ export async function getPublishedPostsPaginated(
   const currentPage = Math.min(Math.max(1, page), MAX_PAGE_NUMBER);
   const from = (currentPage - 1) * pageSize;
   const to = from + pageSize - 1;
-
-  const supabase = await createClient();
 
   const { data, count, error } = await supabase
     .from("posts")
@@ -135,11 +133,10 @@ export const getPublishedCatalogForSlug = cache(
       return null;
     }
 
-    if (!hasUsableSupabaseCredentials()) {
+    const supabase = createPublicSupabaseClient();
+    if (!supabase) {
       return null;
     }
-
-    const supabase = await createClient();
 
     const { data: orderedSlugs, error } = await supabase
       .from("posts")

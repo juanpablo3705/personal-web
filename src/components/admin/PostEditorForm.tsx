@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import TiptapEditor from "@/components/admin/TiptapEditor";
 import {
@@ -13,6 +13,7 @@ import {
   getImageExtension,
   hasValidImageMagicBytes,
   IMAGE_INPUT_ACCEPT,
+  IMMUTABLE_MEDIA_CACHE_CONTROL,
   MAX_IMAGE_FILE_BYTES,
   SERVER_ACTION_UPLOAD_LIMIT_BYTES,
 } from "@/lib/media-validation";
@@ -98,6 +99,93 @@ export default function PostEditorForm({
   const [isUploadingThumbnail, setIsUploadingThumbnail] = useState(false);
   const [thumbnailError, setThumbnailError] = useState<string | null>(null);
   const thumbnailInputRef = useRef<HTMLInputElement | null>(null);
+  const isSubmittingRef = useRef(false);
+
+  const initialTitle = initialPost?.title ?? "";
+  const initialThumbnailUrl = initialPost?.thumbnail_url ?? "";
+  const initialSummary = initialPost?.summary ?? "";
+  const initialContent = initialPost?.content ?? "";
+
+  const hasUnsavedChanges =
+    !isSaving &&
+    (title !== initialTitle ||
+      thumbnailUrl !== initialThumbnailUrl ||
+      summary !== initialSummary ||
+      content !== initialContent);
+
+  useEffect(() => {
+    if (!isSaving) {
+      isSubmittingRef.current = false;
+    }
+  }, [isSaving]);
+
+  useEffect(() => {
+    if (!hasUnsavedChanges) {
+      return;
+    }
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (isSubmittingRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+
+    const handleWindowClickCapture = (event: MouseEvent) => {
+      if (
+        isSubmittingRef.current ||
+        event.defaultPrevented ||
+        event.button !== 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      ) {
+        return;
+      }
+
+      const rawTarget = event.target;
+      const target =
+        rawTarget instanceof Element
+          ? rawTarget
+          : rawTarget instanceof Node
+            ? rawTarget.parentElement
+            : null;
+      const anchor = target?.closest("a");
+      if (
+        !anchor ||
+        anchor.hasAttribute("download") ||
+        anchor.getAttribute("target") === "_blank"
+      ) {
+        return;
+      }
+
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#")) {
+        return;
+      }
+
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (href === currentUrl) {
+        return;
+      }
+
+      const confirmed = window.confirm(
+        "Tienes cambios sin guardar en el editor. ¿Deseas salir y descartarlos?"
+      );
+      if (!confirmed) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    document.addEventListener("click", handleWindowClickCapture, true);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      document.removeEventListener("click", handleWindowClickCapture, true);
+    };
+  }, [hasUnsavedChanges]);
 
   function handleTitleChange(event: React.ChangeEvent<HTMLInputElement>) {
     const nextTitle = event.target.value;
@@ -171,6 +259,7 @@ export default function PostEditorForm({
           .upload(filePath, file, {
             upsert: false,
             contentType: file.type,
+            cacheControl: IMMUTABLE_MEDIA_CACHE_CONTROL,
           });
 
         if (storageError) {
@@ -245,6 +334,9 @@ export default function PostEditorForm({
 
       <form
         action={formAction}
+        onSubmit={() => {
+          isSubmittingRef.current = true;
+        }}
         aria-labelledby="editor-heading"
         className="space-y-8"
       >

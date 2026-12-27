@@ -2,6 +2,7 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Post } from "@/lib/types/database";
 
@@ -57,6 +58,9 @@ import LoginForm from "@/components/admin/LoginForm";
 import { Navbar } from "@/components/layout/Navbar";
 import { ProyectosCatalogSection } from "@/components/ui/CatalogWithModal";
 import { ContactoForm } from "@/components/ui/ContactoForm";
+import { PostModal } from "@/components/ui/PostModal";
+import ErrorPage from "@/app/error";
+import NotFound from "@/app/not-found";
 
 function createSamplePosts(): Post[] {
   return [
@@ -313,5 +317,91 @@ describe("ProyectosCatalogSection + PostModal", () => {
 
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(window.location.pathname).toBe("/proyectos");
+  });
+
+  it("renderiza el artículo completo en HTML SSR inicial para rutas directas por slug", () => {
+    const sample = createSamplePosts()[0]!;
+    const ssrHtml = renderToStaticMarkup(
+      <PostModal
+        post={sample}
+        prevPost={{ slug: "proyecto-anterior", title: "Proyecto Anterior" }}
+        nextPost={null}
+        basePath="/proyectos"
+        onCloseModal={() => {}}
+        onSelectAdjacent={() => {}}
+      />
+    );
+
+    expect(ssrHtml).toContain('role="dialog"');
+    expect(ssrHtml).toContain('id="modal-post-title"');
+    expect(ssrHtml).toContain("Proyecto Nuevo");
+    expect(ssrHtml).toContain("Contenido detallado del proyecto nuevo.");
+    expect(ssrHtml).toContain("https://jpjp.cl/proyectos/proyecto-nuevo");
+  });
+});
+
+describe("NotFound (404) y ErrorPage (error boundary)", () => {
+  it("NotFound muestra mensaje editorial en español, limpia modal abierto y enlaza a Perfil", () => {
+    const setModalOpenSpy = vi.fn();
+    usePublicShellMock.mockReturnValue({
+      pendingPathname: null,
+      isInverted: true,
+      isHomeDarkHero: false,
+      isModalOpen: true,
+      setModalOpen: setModalOpenSpy,
+      setCustomBg: vi.fn(),
+      setHomeAtTop: vi.fn(),
+    });
+
+    render(<NotFound />);
+
+    expect(setModalOpenSpy).toHaveBeenCalledWith(false);
+    expect(screen.getByText("Error 404")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /La página o publicación solicitada no existe/i,
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("link", { name: "Volver a Perfil >" })
+    ).toHaveAttribute("href", "/");
+  });
+
+  it("ErrorPage oculta detalles internos, registra en consola y ejecuta retry al reintentar", async () => {
+    const user = userEvent.setup();
+    const retrySpy = vi.fn();
+    const setModalOpenSpy = vi.fn();
+    const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    usePublicShellMock.mockReturnValue({
+      pendingPathname: null,
+      isInverted: false,
+      isHomeDarkHero: false,
+      isModalOpen: true,
+      setModalOpen: setModalOpenSpy,
+      setCustomBg: vi.fn(),
+      setHomeAtTop: vi.fn(),
+    });
+
+    render(
+      <ErrorPage
+        error={new Error("detalle_interno_sql_secreto")}
+        retry={retrySpy}
+      />
+    );
+
+    expect(setModalOpenSpy).toHaveBeenCalledWith(false);
+    expect(
+      screen.queryByText(/detalle_interno_sql_secreto/i)
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", {
+        name: /Ocurrió un problema temporal al cargar esta sección/i,
+      })
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reintentar >" }));
+    expect(retrySpy).toHaveBeenCalledTimes(1);
+    consoleSpy.mockRestore();
   });
 });

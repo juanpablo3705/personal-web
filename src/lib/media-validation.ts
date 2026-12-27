@@ -21,6 +21,7 @@ export const IMAGE_INPUT_ACCEPT =
 export const MAX_IMAGE_FILE_BYTES = 10 * 1024 * 1024;
 export const MAX_CV_FILE_BYTES = 15 * 1024 * 1024;
 export const SERVER_ACTION_UPLOAD_LIMIT_BYTES = Math.floor(3.8 * 1024 * 1024);
+export const IMMUTABLE_MEDIA_CACHE_CONTROL = "31536000";
 
 export function hasPdfMagicBytes(buffer: Uint8Array): boolean {
   if (buffer.byteLength < 5) {

@@ -274,6 +274,28 @@ test.describe("Flujos críticos y accesibilidad (WCAG 2.0/2.1 A/AA)", () => {
     await assertNoSeriousA11yViolations(page, "/login");
   });
 
+  test("Página 404 editorial en español: sin desborde horizontal, interactiva y 0 violaciones Axe", async ({
+    page,
+  }) => {
+    const response = await page.goto("/ruta-que-no-existe-404", {
+      waitUntil: "domcontentloaded",
+    });
+    expect(response?.status()).toBe(404);
+    await waitForPageReady(page);
+    await assertNoHorizontalOverflow(page);
+
+    await expect(
+      page.getByRole("heading", {
+        name: /La página o publicación solicitada no existe/i,
+      })
+    ).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: "Volver a Perfil >" })
+    ).toBeVisible();
+
+    await assertNoSeriousA11yViolations(page, "404 editorial");
+  });
+
   test("SEO técnico: robots.txt, sitemap.xml y feed /blog/rss.xml válidos", async ({
     request,
   }) => {

@@ -7,6 +7,7 @@ import {
   ALLOWED_IMAGE_MIME_TYPES,
   getImageExtension,
   hasValidImageMagicBytes,
+  IMMUTABLE_MEDIA_CACHE_CONTROL,
   isSafeHttpsUrl,
   MAX_IMAGE_FILE_BYTES,
 } from "@/lib/media-validation";
@@ -189,6 +190,7 @@ export async function uploadMediaAction(
     .upload(filePath, fileBuffer, {
       upsert: false,
       contentType: file.type,
+      cacheControl: IMMUTABLE_MEDIA_CACHE_CONTROL,
     });
 
   if (uploadError) {
@@ -358,6 +360,8 @@ export async function savePostAction(
     revalidatePath(`/blog/${previousSlug}`);
     revalidatePath(`/proyectos/${previousSlug}`);
   }
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/rss.xml");
   revalidatePath("/dashboard");
 
   redirect("/dashboard");
@@ -409,6 +413,8 @@ export async function togglePostStatusAction(
         : `/proyectos/${updatedPost.slug}`
     );
   }
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/rss.xml");
   revalidatePath("/dashboard");
 
   return { error: null };
@@ -463,6 +469,8 @@ export async function deletePostAction(
         : `/proyectos/${targetPost.slug}`
     );
   }
+  revalidatePath("/sitemap.xml");
+  revalidatePath("/blog/rss.xml");
   revalidatePath("/dashboard");
 
   return { error: null };

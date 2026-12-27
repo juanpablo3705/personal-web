@@ -30,6 +30,9 @@ import {
   buildPersonJsonLd,
   buildPostJsonLd,
   buildPostMetadata,
+  buildSectionMetadata,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_URL,
   escapeXml,
   formatRssDate,
   ICON_CACHE_VERSION,
@@ -131,12 +134,17 @@ describe("SEO técnico: JSON-LD seguro y metadatos dinámicos", () => {
       images: [SAMPLE_BLOG_POST.thumbnail_url],
     });
 
-    // Proyecto sin summary ni thumbnail seguro degrada limpiamente sin imágenes inseguras
+    // Proyecto sin summary ni thumbnail seguro degrada limpiamente a la tarjeta OG por defecto sin imágenes inseguras
     const projectMeta = buildPostMetadata(SAMPLE_PROJECT_POST);
     expect(projectMeta.title).toBe(SITE_TITLE);
     expect(projectMeta.description).toBe(SITE_DESCRIPTION);
-    expect(projectMeta.openGraph?.images).toBeUndefined();
-    expect(projectMeta.twitter?.images).toBeUndefined();
+    expect(projectMeta.openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);
+    expect(projectMeta.twitter?.images).toEqual([DEFAULT_OG_IMAGE_URL]);
+
+    // Secciones públicas incluyen también la tarjeta OG/Twitter oficial 1200x630
+    const sectionMeta = buildSectionMetadata("/blog", "Descripción blog");
+    expect(sectionMeta.openGraph?.images).toEqual([DEFAULT_OG_IMAGE]);
+    expect(sectionMeta.twitter?.images).toEqual([DEFAULT_OG_IMAGE_URL]);
 
     // generateMetadata en rutas dinámicas reutiliza la consulta cacheada por slug
     getPublishedCatalogForSlugMock.mockResolvedValueOnce({
@@ -489,5 +497,13 @@ describe("Favicons oficiales, integridad binaria y manifest.ts", () => {
     expect(svgText).toContain('viewBox="0 0 64 64"');
     expect(svgText).toContain("#fbfbf9");
     expect(svgText).toContain("#0e0e0e");
+
+    // Tarjeta Open Graph oficial 1200x630 PNG válida
+    const ogBuf = readFileSync(path.join(publicDir, "og-image.png"));
+    expect(ogBuf.subarray(0, 8)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    );
+    expect(ogBuf.readUInt32BE(16)).toBe(1200);
+    expect(ogBuf.readUInt32BE(20)).toBe(630);
   });
 });

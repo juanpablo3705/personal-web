@@ -12,6 +12,7 @@ import {
   getImageExtension,
   hasValidImageMagicBytes,
   IMAGE_INPUT_ACCEPT,
+  IMMUTABLE_MEDIA_CACHE_CONTROL,
   MAX_IMAGE_FILE_BYTES,
   SERVER_ACTION_UPLOAD_LIMIT_BYTES,
 } from "@/lib/media-validation";
@@ -30,6 +31,14 @@ function sanitizeFileName(name: string): string {
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9.-]/g, "-")
     .replace(/-+/g, "-");
+}
+
+export function deriveDefaultImageAlt(fileName: string): string {
+  return fileName
+    .replace(/\.[^/.]+$/, "")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 export default function TiptapEditor({
@@ -157,7 +166,6 @@ export default function TiptapEditor({
     if (!file || !editor) return;
 
     setUploadError(null);
-    setIsUploadingImage(true);
 
     try {
       const ext = getImageExtension(file.name);
@@ -172,6 +180,24 @@ export default function TiptapEditor({
           "La imagen supera el tamaño máximo permitido (10 MB)."
         );
       }
+
+      const defaultAlt = deriveDefaultImageAlt(file.name);
+      let resolvedAlt = defaultAlt;
+      if (
+        typeof window !== "undefined" &&
+        typeof window.prompt === "function"
+      ) {
+        const promptedAlt = window.prompt(
+          "Texto alternativo (alt) para describir la imagen (deja vacío si es decorativa):",
+          defaultAlt
+        );
+        if (promptedAlt === null) {
+          return;
+        }
+        resolvedAlt = promptedAlt.trim();
+      }
+
+      setIsUploadingImage(true);
 
       let imageUrl: string | null = null;
 
@@ -201,6 +227,7 @@ export default function TiptapEditor({
           .upload(filePath, file, {
             upsert: false,
             contentType: file.type,
+            cacheControl: IMMUTABLE_MEDIA_CACHE_CONTROL,
           });
 
         if (storageError) {
@@ -217,7 +244,7 @@ export default function TiptapEditor({
         editor
           .chain()
           .focus()
-          .setImage({ src: imageUrl, alt: file.name })
+          .setImage({ src: imageUrl, alt: resolvedAlt })
           .run();
       }
     } catch (err) {

@@ -175,11 +175,7 @@ export function PostModal({
     scrollEl.focus({ preventScroll: true });
   }, [isClient, post.slug]);
 
-  if (!isClient) {
-    return null;
-  }
-
-  return createPortal(
+  const dialogMarkup = (
     <div
       role="dialog"
       aria-modal="true"
@@ -311,7 +307,14 @@ export function PostModal({
           </div>
         </footer>
       </div>
-    </div>,
-    document.body
+    </div>
   );
+
+  // En SSR (/proyectos/[slug] y /blog/[slug]) entregamos el artículo completo en el HTML inicial
+  // para rastreadores y lectores sin JS; al hidratar en cliente se proyecta al portal en document.body.
+  if (!isClient) {
+    return dialogMarkup;
+  }
+
+  return createPortal(dialogMarkup, document.body);
 }

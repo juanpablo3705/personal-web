@@ -44,21 +44,26 @@ vi.mock("next/link", () => ({
   ),
 }));
 
-vi.mock("@/components/admin/TiptapEditor", () => ({
-  default: ({
-    content,
-    onChange,
-  }: {
-    content: string;
-    onChange: (html: string) => void;
-  }) => (
-    <textarea
-      aria-label="Contenido mock"
-      value={content}
-      onChange={(e) => onChange(e.target.value)}
-    />
-  ),
-}));
+vi.mock("@/components/admin/TiptapEditor", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("@/components/admin/TiptapEditor")>();
+  return {
+    ...actual,
+    default: ({
+      content,
+      onChange,
+    }: {
+      content: string;
+      onChange: (html: string) => void;
+    }) => (
+      <textarea
+        aria-label="Contenido mock"
+        value={content}
+        onChange={(e) => onChange(e.target.value)}
+      />
+    ),
+  };
+});
 
 vi.mock("@/lib/actions/posts", () => ({
   savePostAction: savePostActionMock,
@@ -103,6 +108,7 @@ import PostEditorForm, {
   resolveNextSlugOnTitleChange,
 } from "@/components/admin/PostEditorForm";
 import PostList from "@/components/admin/PostList";
+import { deriveDefaultImageAlt } from "@/components/admin/TiptapEditor";
 
 const VALID_PNG_HEADER = new Uint8Array([
   0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d,
@@ -243,8 +249,73 @@ describe("PostEditorForm (congelado de slug y subida de portada)", () => {
     await waitFor(() => {
       expect(storageUploadMock).toHaveBeenCalledTimes(1);
     });
+    expect(storageUploadMock).toHaveBeenCalledWith(
+      expect.stringMatching(/^thumbnails\/\d+-grande\.png$/),
+      largePng,
+      expect.objectContaining({
+        upsert: false,
+        contentType: "image/png",
+        cacheControl: "31536000",
+      })
+    );
     expect(uploadMediaActionMock).toHaveBeenCalledTimes(1);
     expect(screen.getByAltText("Vista previa de portada")).toBeInTheDocument();
+  });
+
+  it("protege borradores sin guardar ante beforeunload y navegación accidental, y deriva alt limpio", async () => {
+    const user = userEvent.setup();
+    const confirmMock = vi.fn<() => boolean>();
+    vi.stubGlobal("confirm", confirmMock);
+
+    expect(deriveDefaultImageAlt("diagrama_red-v2.webp")).toBe(
+      "diagrama red v2"
+    );
+    expect(deriveDefaultImageAlt("captura.PNG")).toBe("captura");
+
+    window.history.replaceState(null, "", "/dashboard/editor?type=blog");
+    render(<PostEditorForm defaultType="blog" />);
+
+    // Sin cambios: clic en "< Cancelar" NO pide confirmación
+    const cancelLink = screen.getByRole("link", { name: "< Cancelar" });
+    const cleanClick = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    cancelLink.dispatchEvent(cleanClick);
+    expect(confirmMock).not.toHaveBeenCalled();
+
+    // Restaurar la URL del editor tras la navegación simulada de happy-dom
+    window.history.replaceState(null, "", "/dashboard/editor?type=blog");
+
+    // Con cambios sin guardar: beforeunload se intercepta y clic en enlace pide confirmación
+    await user.type(screen.getByLabelText("Título"), "Borrador en progreso");
+
+    const unloadEvent = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(unloadEvent);
+    expect(unloadEvent.defaultPrevented).toBe(true);
+
+    confirmMock.mockReturnValueOnce(false);
+    const blockedClick = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    cancelLink.dispatchEvent(blockedClick);
+    expect(confirmMock).toHaveBeenCalledTimes(1);
+    expect(blockedClick.defaultPrevented).toBe(true);
+
+    confirmMock.mockReturnValueOnce(true);
+    const allowedClick = new MouseEvent("click", {
+      bubbles: true,
+      cancelable: true,
+      button: 0,
+    });
+    cancelLink.dispatchEvent(allowedClick);
+    expect(confirmMock).toHaveBeenCalledTimes(2);
+    expect(allowedClick.defaultPrevented).toBe(false);
+
+    vi.unstubAllGlobals();
   });
 });
 

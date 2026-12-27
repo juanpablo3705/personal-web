@@ -3,7 +3,10 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { normalizeRoutePathname, usePublicShell } from "./PublicShell";
+import {
+  normalizeRoutePathname,
+  usePublicShell,
+} from "@/components/layout/PublicShell";
 
 const NAV_LINKS = [
   { href: "/", label: "Perfil" },

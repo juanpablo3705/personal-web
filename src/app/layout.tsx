@@ -3,6 +3,8 @@ import { preload } from "react-dom";
 import { PublicShell } from "@/components/layout/PublicShell";
 import {
   buildAlternates,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_OG_IMAGE_URL,
   SITE_DESCRIPTION,
   SITE_ICONS,
   SITE_NAME,
@@ -24,11 +26,13 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE_URL],
   },
 };
 

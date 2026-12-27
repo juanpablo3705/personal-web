@@ -82,6 +82,27 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
 
     expect(missingBlogRes.status()).toBe(404);
     expect(missingProjectRes.status()).toBe(404);
+
+    const missingProjectHtml = await missingProjectRes.text();
+    expect(missingProjectHtml).toContain("Error 404");
+    expect(missingProjectHtml).toContain(
+      "La página o publicación solicitada no existe o ya no está disponible."
+    );
+    expect(missingProjectHtml).not.toContain("This page could not be found");
+
+    // Si el entorno cuenta con publicaciones reales en el sitemap, verificar que la ruta directa
+    // entregue el título y el diálogo del artículo desde el primer byte de HTML SSR (sin JS).
+    const sitemapXml = await (await request.get("/sitemap.xml")).text();
+    const firstPostUrlMatch = sitemapXml.match(
+      /<loc>https:\/\/jpjp\.cl(\/(?:blog|proyectos)\/[^<]+)<\/loc>/
+    );
+    if (firstPostUrlMatch?.[1]) {
+      const ssrPostRes = await request.get(firstPostUrlMatch[1]);
+      expect(ssrPostRes.status()).toBe(200);
+      const ssrPostHtml = await ssrPostRes.text();
+      expect(ssrPostHtml).toContain('id="modal-post-title"');
+      expect(ssrPostHtml).toContain('role="dialog"');
+    }
   });
 
   test("SEO y RSS: /robots.txt, /sitemap.xml y /blog/rss.xml responden 200 con estructura válida", async ({
@@ -141,6 +162,7 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
       { path: "/icon-192.png", contentTypePattern: /image\/png/i },
       { path: "/icon-512.png", contentTypePattern: /image\/png/i },
       { path: "/icon.svg", contentTypePattern: /image\/svg\+xml/i },
+      { path: "/og-image.png", contentTypePattern: /image\/png/i },
       {
         path: "/manifest.webmanifest",
         contentTypePattern: /application\/(manifest\+)?json/i,
@@ -185,13 +207,37 @@ test.describe("Seguridad HTTP, rutas límite, SEO y consola limpia", () => {
       "any",
     ]);
 
-    // Verificar etiquetas <link> en /, /contacto y 404 sin duplicados
-    for (const route of ["/", "/contacto", "/ruta-inexistente-favicon-check"]) {
+    // Verificar etiquetas <link>, tarjeta Open Graph y 404 editorial interactiva sin <title> duplicado
+    for (const route of [
+      "/",
+      "/contacto",
+      "/ruta-inexistente-favicon-check",
+      "/proyectos/slug-que-no-existe-jamas",
+    ]) {
       const response = await page.goto(route, { waitUntil: "domcontentloaded" });
-      if (route === "/ruta-inexistente-favicon-check") {
+      if (
+        route === "/ruta-inexistente-favicon-check" ||
+        route === "/proyectos/slug-que-no-existe-jamas"
+      ) {
         expect(response?.status()).toBe(404);
+        await page.waitForSelector("html.fonts-ready", { timeout: 10_000 });
+        await expect(
+          page.getByRole("heading", {
+            name: /La página o publicación solicitada no existe/i,
+          })
+        ).toBeVisible();
+        await expect(page.locator(".public-scope")).not.toHaveAttribute("inert");
+        expect(await page.locator("head title").count()).toBe(1);
       } else {
         expect(response?.status()).toBe(200);
+        await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+          "content",
+          "https://jpjp.cl/og-image.png?v=jpjp"
+        );
+        await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+          "content",
+          "https://jpjp.cl/og-image.png?v=jpjp"
+        );
       }
 
       const iconLinks = await page.evaluate(() => {

@@ -198,6 +198,8 @@ describe("savePostAction (colisiones, validación Zod y limpieza de huérfanos)"
 
     expect(revalidatePathMock).toHaveBeenCalledWith("/proyectos/slug-nuevo");
     expect(revalidatePathMock).toHaveBeenCalledWith("/proyectos/slug-viejo");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/sitemap.xml");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/blog/rss.xml");
   });
 });
 
@@ -267,6 +269,15 @@ describe("uploadMediaAction, togglePostStatusAction y deletePostAction", () => {
       /\/storage\/v1\/object\/public\/media\/uploads\/\d+-mi-portada\.png$/
     );
     expect(uploadMock).toHaveBeenCalledTimes(1);
+    expect(uploadMock).toHaveBeenCalledWith(
+      expect.stringMatching(/^uploads\/\d+-mi-portada\.png$/),
+      expect.any(Uint8Array),
+      expect.objectContaining({
+        upsert: false,
+        contentType: "image/png",
+        cacheControl: "31536000",
+      })
+    );
   });
 
   it("togglePostStatusAction alterna estado y revalida rutas correspondientes", async () => {
@@ -296,6 +307,8 @@ describe("uploadMediaAction, togglePostStatusAction y deletePostAction", () => {
       expect.objectContaining({ status: "published" })
     );
     expect(revalidatePathMock).toHaveBeenCalledWith("/blog/entrada-1");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/sitemap.xml");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/blog/rss.xml");
     expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard");
   });
 
@@ -358,6 +371,8 @@ describe("uploadMediaAction, togglePostStatusAction y deletePostAction", () => {
     expect(revalidatePathMock).toHaveBeenCalledWith(
       "/proyectos/proyecto-borrado"
     );
+    expect(revalidatePathMock).toHaveBeenCalledWith("/sitemap.xml");
+    expect(revalidatePathMock).toHaveBeenCalledWith("/blog/rss.xml");
     expect(revalidatePathMock).toHaveBeenCalledWith("/dashboard");
     consoleErrSpy.mockRestore();
   });

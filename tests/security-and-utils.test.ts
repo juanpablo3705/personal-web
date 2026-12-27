@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { normalizeRoutePathname } from "@/components/layout/PublicShell";
 import { findPostAndNeighbors } from "@/components/ui/post-neighbors";
-import { parsePageParam } from "@/components/ui/post-queries";
+import {
+  getPublishedCatalogForSlug,
+  getPublishedPostsPaginated,
+  parsePageParam,
+} from "@/components/ui/post-queries";
 import { getCvPublicUrl } from "@/lib/cv";
 import {
   getImageExtension,
@@ -189,5 +193,38 @@ describe("normalizeRoutePathname", () => {
     expect(normalizeRoutePathname("/(public)/contacto")).toBe("/contacto");
     expect(normalizeRoutePathname("/(admin)/login")).toBe("/login");
     expect(normalizeRoutePathname("/proyectos/mi-app")).toBe("/proyectos/mi-app");
+  });
+});
+
+describe("post-queries con cliente público sin cookies (resiliencia CI)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("degrada inmediatamente sin llamadas de red cuando Supabase usa placeholders o está vacío", async () => {
+    vi.stubEnv(
+      "NEXT_PUBLIC_SUPABASE_URL",
+      "https://ci-placeholder.supabase.co"
+    );
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "ci-placeholder-anon-key");
+
+    const paginated = await getPublishedPostsPaginated("blog", 1);
+    expect(paginated).toEqual({
+      posts: [],
+      totalCount: 0,
+      currentPage: 1,
+      totalPages: 1,
+      hasPrevPage: false,
+      hasNextPage: false,
+    });
+
+    const slugLookup = await getPublishedCatalogForSlug(
+      "project",
+      "cualquier-slug"
+    );
+    expect(slugLookup).toBeNull();
+
+    // Slug con codificación URI malformada devuelve null sin lanzar excepción
+    expect(await getPublishedCatalogForSlug("blog", "%E0%A4%A")).toBeNull();
   });
 });

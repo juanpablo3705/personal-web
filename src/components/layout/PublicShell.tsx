@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
 } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -101,9 +102,16 @@ function RouteCommitObserver({
   return null;
 }
 
+const emptySubscribe = () => () => {};
+
 export function PublicShell({ children }: { children: React.ReactNode }) {
   const pathname = normalizeRoutePathname(usePathname());
   const router = useRouter();
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   const [isModalOpen, setModalOpen] = useState(() =>
     isDirectPostModalPath(pathname)
@@ -290,6 +298,51 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       ? "theme-custom-bg"
       : "theme-normal";
 
+  // Garantiza que html.fonts-ready nunca se pierda si React reconcilia <html>
+  // al activar límites notFound() o error.tsx en rutas dinámicas (/proyectos/[slug], /blog/[slug]).
+  useEffect(() => {
+    const root = document.documentElement;
+    if (root.classList.contains("fonts-ready")) {
+      return;
+    }
+
+    let cancelled = false;
+    const markReady = () => {
+      if (!cancelled) {
+        root.classList.add("fonts-ready");
+      }
+    };
+
+    if (
+      typeof document.fonts !== "undefined" &&
+      typeof document.fonts.check === "function" &&
+      document.fonts.check('400 16px "AvenirLT-Roman"') &&
+      document.fonts.check('800 16px "Avenir LT 85 Heavy"')
+    ) {
+      markReady();
+      return;
+    }
+
+    if (document.fonts?.ready) {
+      const fallbackTimer = window.setTimeout(markReady, 2500);
+      document.fonts.ready
+        .then(() => {
+          window.clearTimeout(fallbackTimer);
+          markReady();
+        })
+        .catch(() => {
+          window.clearTimeout(fallbackTimer);
+          markReady();
+        });
+      return () => {
+        cancelled = true;
+        window.clearTimeout(fallbackTimer);
+      };
+    }
+
+    markReady();
+  });
+
   useEffect(() => {
     const root = document.documentElement;
     if (isInverted) {
@@ -350,7 +403,7 @@ export function PublicShell({ children }: { children: React.ReactNode }) {
       </Suspense>
       <div
         ref={shellRef}
-        inert={isModalOpen || undefined}
+        inert={(isClient && isModalOpen) || undefined}
         onClickCapture={handleDocumentClick}
         style={customBgStyle}
         className={`public-scope relative min-h-dvh flex flex-col ${themeClass}`}

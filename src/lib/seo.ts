@@ -11,6 +11,16 @@ export const SITE_DESCRIPTION =
 
 export const ICON_CACHE_VERSION = "v=jpjp";
 
+export const DEFAULT_OG_IMAGE_PATH = `/og-image.png?${ICON_CACHE_VERSION}`;
+export const DEFAULT_OG_IMAGE_URL = `${SITE_URL}${DEFAULT_OG_IMAGE_PATH}`;
+export const DEFAULT_OG_IMAGE = {
+  url: DEFAULT_OG_IMAGE_URL,
+  width: 1200,
+  height: 630,
+  alt: SITE_TITLE,
+  type: "image/png",
+} as const;
+
 export const SITE_ICONS = {
   shortcut: [{ url: `/favicon.ico?${ICON_CACHE_VERSION}`, type: "image/x-icon" }],
   icon: [
@@ -90,11 +100,13 @@ export function buildSectionMetadata(
       title: SITE_TITLE,
       description,
       url: canonicalUrl,
+      images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: SITE_TITLE,
       description,
+      images: [DEFAULT_OG_IMAGE_URL],
     },
   };
 }
@@ -157,13 +169,15 @@ export function buildPostMetadata(post: Post): Metadata {
       publishedTime: post.created_at,
       modifiedTime: post.updated_at,
       authors: [SITE_AUTHOR_NAME],
-      ...(imageUrl ? { images: [{ url: imageUrl, alt: post.title }] } : {}),
+      images: imageUrl
+        ? [{ url: imageUrl, alt: post.title }]
+        : [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
       title: post.title,
       description,
-      ...(imageUrl ? { images: [imageUrl] } : {}),
+      images: imageUrl ? [imageUrl] : [DEFAULT_OG_IMAGE_URL],
     },
   };
 }

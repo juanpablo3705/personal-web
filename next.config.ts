@@ -51,6 +51,7 @@ const publicIconPaths = [
   "/icon-192.png",
   "/icon-512.png",
   "/icon.svg",
+  "/og-image.png",
   "/manifest.webmanifest",
 ] as const;
 
